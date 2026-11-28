@@ -23,14 +23,14 @@
     isochronic: { name: '아이소크로닉', output: '스피커 가능', headphones: false }
   };
 
-  // 수치는 설계 문서 §6의 초안. 근거 확인 후 확정한다.
+  // 수치 근거와 한계: docs/preset-evidence.md
   var PRESETS = [
     {
       id: 'sleep',
       name: '깊은 수면',
       desc: '알파에서 델타로 30분에 걸쳐 내려갑니다',
       beat: 10, carrier: 150, mode: 'binaural', duty: 50,
-      noiseType: 'brown', noiseLevel: 0.35,
+      noiseType: 'pink', noiseLevel: 0.35,
       program: 'descend', duration: 30
     },
     {
@@ -61,7 +61,7 @@
       id: 'gamma40',
       name: '40 Hz',
       desc: '1 kHz 톤을 1초에 40번 끊어 들려 줍니다',
-      beat: 40, carrier: 1000, mode: 'isochronic', duty: 50,
+      beat: 40, carrier: 1000, mode: 'isochronic', duty: 25,
       noiseType: 'off', noiseLevel: 0.2,
       program: 'hold', duration: 0
     }

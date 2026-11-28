@@ -6,7 +6,7 @@
 (function (root) {
   'use strict';
 
-  var DESCEND_TARGET = 2.5;
+  var DESCEND_TARGET = 3;   // 근거: docs/preset-evidence.md (3 Hz 수면 연구)
   var FADE_OUT = 30;        // 종료 전 페이드 아웃 (초)
   var MIN_SPAN = 30;        // 남은 시간이 이보다 짧으면 이 길이로 늘린다
 
@@ -16,7 +16,7 @@
    *   beat: 시작 Hz
    *   start: 이 지점부터 계획 (초, 기본 0)
    *   end: 세션 끝 (초) 또는 Infinity
-   *   target: 하강 목표 Hz (기본 2.5)
+   *   target: 하강 목표 Hz (기본 3)
    *   keepEnd: true면 end를 절대 바꾸지 않는다 (재생 중 다시 계획할 때)
    * @returns {{points: Array<{t:number,beat:number}>, total:number}}
    */

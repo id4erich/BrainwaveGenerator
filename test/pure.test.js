@@ -13,15 +13,17 @@ test('hold without duration is unlimited', () => {
   assert.equal(schedule.fadeStart(s.total), null);
 });
 
-test('descend reaches 2.5 Hz before the end and holds it', () => {
+test('descend reaches the target before the end and holds it', () => {
   const s = schedule.build({ program: 'descend', beat: 10, end: 1800 });
   assert.equal(s.total, 1800);
   assert.equal(schedule.beatAt(s.points, 0), 10);
   assert.equal(schedule.beatAt(s.points, 120), 10);         // 처음 2분 유지
+  const T = schedule.DESCEND_TARGET;
+  assert.equal(T, 3);
   const mid = schedule.beatAt(s.points, 120 + 630);          // 하강 구간의 절반
-  assert.ok(Math.abs(mid - 6.25) < 1e-9, `mid ${mid}`);
-  assert.equal(schedule.beatAt(s.points, 1500), 2.5);
-  assert.equal(schedule.beatAt(s.points, 1800), 2.5);
+  assert.ok(Math.abs(mid - (10 + T) / 2) < 1e-9, `mid ${mid}`);
+  assert.equal(schedule.beatAt(s.points, 1500), T);
+  assert.equal(schedule.beatAt(s.points, 1800), T);
   for (let t = 0; t < 1800; t += 10) {
     assert.ok(schedule.beatAt(s.points, t + 10) <= schedule.beatAt(s.points, t) + 1e-12);
   }

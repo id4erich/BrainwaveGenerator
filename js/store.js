@@ -11,7 +11,7 @@
     carrier: { type: 'number', min: 100, max: 1000, step: 5, def: 150 },
     duty: { type: 'number', min: 15, max: 85, step: 5, def: 50 },
     toneLevel: { type: 'number', min: 0, max: 1, def: 0.7 },
-    noiseType: { type: 'enum', values: ['off', 'brown', 'pink', 'white'], def: 'brown' },
+    noiseType: { type: 'enum', values: ['off', 'brown', 'pink', 'white'], def: 'pink' },
     noiseLevel: { type: 'number', min: 0, max: 1, def: 0.35 },
     cutoff: { type: 'number', min: 200, max: 8000, def: 1600 },
     volume: { type: 'number', min: 0, max: 1, def: 0.3 },
