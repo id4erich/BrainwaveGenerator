@@ -22,6 +22,7 @@
       <symbol id="i-download" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></symbol>
       <symbol id="i-upload" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" x2="12" y1="3" y2="15"/></symbol>
       <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+      <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
       <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></symbol>
     </defs>
   </svg>
@@ -53,9 +54,14 @@
   </header>
 
   <main class="page">
-    <section class="block" aria-labelledby="presetTitle">
+    <section class="block presets-block" aria-labelledby="presetTitle">
       <div class="title-row"><h2 class="block-title" id="presetTitle">프리셋</h2><a class="help-link" href="guide.html#preset-sleep">프리셋 설명</a></div>
       <div class="preset-list" id="presetList"></div>
+      <div class="preset-picker">
+        <label class="sr-only" for="presetSelect">프리셋</label>
+        <select id="presetSelect"></select>
+        <p class="preset-picker-desc" id="presetDesc"></p>
+      </div>
     </section>
 
     <section class="card now" aria-label="지금 재생">
@@ -93,7 +99,7 @@
           <h2 class="block-title">세션 곡선 <a class="help-link" href="guide.html#screen">읽는 법</a></h2>
           <span class="meta" id="curveCaption"></span>
         </div>
-        <canvas class="curve" id="curve" aria-label="시간에 따른 목표 주파수"></canvas>
+        <div class="curve-wrap"><canvas class="curve" id="curve" aria-label="시간에 따른 목표 주파수"></canvas></div>
         <div class="chart-head scope-head">
           <span class="meta">좌우 파형</span>
           <span class="meta legend"><i class="key key-l"></i>L <i class="key key-r"></i>R</span>
@@ -103,8 +109,8 @@
     </section>
 
     <div class="controls">
-      <section class="card" aria-labelledby="soundTitle">
-        <div class="title-row"><h2 class="block-title" id="soundTitle">소리</h2><a class="help-link" href="guide.html#mode">설명</a></div>
+      <section class="card m-sheet" data-sheet="sound" aria-labelledby="soundTitle">
+        <div class="title-row"><h2 class="block-title" id="soundTitle">소리</h2><span class="title-actions"><a class="help-link" href="guide.html#mode">설명</a><button type="button" class="sheet-close" data-close-sheet aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></span></div>
 
         <div class="segmented seg-3" id="modeSeg" role="radiogroup" aria-label="합성 방식">
           <button type="button" role="radio" data-value="binaural">바이노럴<small>이어폰 필요</small></button>
@@ -147,8 +153,8 @@
         </div>
       </section>
 
-      <section class="card" aria-labelledby="noiseTitle">
-        <div class="title-row"><h2 class="block-title" id="noiseTitle">배경 노이즈</h2><a class="help-link" href="guide.html#noise">설명</a></div>
+      <section class="card m-sheet" data-sheet="noise" aria-labelledby="noiseTitle">
+        <div class="title-row"><h2 class="block-title" id="noiseTitle">배경 노이즈</h2><span class="title-actions"><a class="help-link" href="guide.html#noise">설명</a><button type="button" class="sheet-close" data-close-sheet aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></span></div>
 
         <div class="segmented seg-4" id="noiseSeg" role="radiogroup" aria-label="노이즈 종류">
           <button type="button" role="radio" data-value="off">끄기</button>
@@ -177,8 +183,8 @@
       </section>
     </div>
 
-    <section class="card session" aria-labelledby="sessionTitle">
-      <div class="title-row"><h2 class="block-title" id="sessionTitle">세션</h2><a class="help-link" href="guide.html#session">설명</a></div>
+    <section class="card session m-sheet" data-sheet="session" aria-labelledby="sessionTitle">
+      <div class="title-row"><h2 class="block-title" id="sessionTitle">세션</h2><span class="title-actions"><a class="help-link" href="guide.html#session">설명</a><button type="button" class="sheet-close" data-close-sheet aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></span></div>
       <div class="session-grid">
         <div class="field">
           <span class="field-label">진행</span>
@@ -207,7 +213,15 @@
       <p class="hint" id="sessionHint"></p>
     </section>
 
-    <footer class="footer">
+    <nav class="m-dock" aria-label="세부 설정">
+      <button type="button" data-sheet="sound"><span class="dock-label">소리</span><span class="dock-value" id="dockSound"></span></button>
+      <button type="button" data-sheet="noise"><span class="dock-label">노이즈</span><span class="dock-value" id="dockNoise"></span></button>
+      <button type="button" data-sheet="session"><span class="dock-label">세션</span><span class="dock-value" id="dockSession"></span></button>
+      <button type="button" data-sheet="more"><span class="dock-label">더보기</span><span class="dock-value">설정 파일</span></button>
+    </nav>
+
+    <footer class="footer m-sheet" data-sheet="more" aria-labelledby="moreTitle">
+      <div class="title-row sheet-only"><h2 class="block-title" id="moreTitle">더보기</h2><span class="title-actions"><button type="button" class="sheet-close" data-close-sheet aria-label="닫기"><svg class="icon"><use href="#i-x"/></svg></button></span></div>
       <p>휴식과 집중을 돕도록 만든 소리입니다. 의료 기기가 아니며 질병의 진단이나 치료에 쓰지 않습니다.</p>
       <div class="footer-actions">
         <button type="button" class="btn btn-quiet" id="exportBtn"><svg class="icon"><use href="#i-download"/></svg>설정 내보내기</button>
@@ -216,6 +230,7 @@
         <input type="file" id="importFile" accept="application/json,.json" hidden>
       </div>
     </footer>
+    <div class="sheet-backdrop" id="sheetBackdrop" hidden></div>
   </main>
 
   <dialog class="dialog" id="safetyDialog" aria-labelledby="safetyTitle">

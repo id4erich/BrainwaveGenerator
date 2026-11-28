@@ -63,14 +63,80 @@
         '<span class="preset-desc"></span>';
       b.querySelector('.preset-name').textContent = p.name;
       b.querySelector('.preset-desc').textContent = p.desc;
-      b.addEventListener('click', function () {
-        store.set({
-          presetId: p.id, beat: p.beat, carrier: p.carrier, mode: p.mode, duty: p.duty,
-          noiseType: p.noiseType, noiseLevel: p.noiseLevel, program: p.program, duration: p.duration
-        }, { source: 'preset' });
-      });
+      b.addEventListener('click', function () { applyPreset(p); });
       list.appendChild(b);
     });
+  }
+
+  function applyPreset(p) {
+    store.set({
+      presetId: p.id, beat: p.beat, carrier: p.carrier, mode: p.mode, duty: p.duty,
+      noiseType: p.noiseType, noiseLevel: p.noiseLevel, program: p.program, duration: p.duration
+    }, { source: 'preset' });
+  }
+
+  /** 휴대폰용 프리셋 선택 상자 */
+  function buildPresetSelect() {
+    var sel = $('presetSelect');
+    var custom = new Option('직접 설정', '');
+    custom.disabled = true;
+    sel.add(custom);
+    P.PRESETS.forEach(function (p) {
+      sel.add(new Option(P.bandOf(p.beat).sym + '  ' + p.name + ' · ' + presetRange(p), p.id));
+    });
+    sel.addEventListener('change', function () {
+      var p = P.PRESETS.filter(function (x) { return x.id === sel.value; })[0];
+      if (p) applyPreset(p);
+    });
+  }
+
+  // ───────── 휴대폰 시트 ─────────
+
+  var openSheetEl = null;
+  var sheetTrigger = null;
+
+  function showSheet(name, trigger) {
+    closeSheet(false);
+    var el = document.querySelector('.m-sheet[data-sheet="' + name + '"]');
+    if (!el) return;
+    el.classList.add('open');
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-modal', 'true');
+    el.tabIndex = -1;
+    $('sheetBackdrop').hidden = false;
+    document.body.classList.add('sheet-open');
+    openSheetEl = el;
+    sheetTrigger = trigger || null;
+    el.scrollTop = 0;
+    el.focus({ preventScroll: true });
+  }
+
+  function closeSheet(restoreFocus) {
+    if (!openSheetEl) return;
+    openSheetEl.classList.remove('open');
+    openSheetEl.removeAttribute('role');
+    openSheetEl.removeAttribute('aria-modal');
+    $('sheetBackdrop').hidden = true;
+    document.body.classList.remove('sheet-open');
+    openSheetEl = null;
+    if (restoreFocus !== false && sheetTrigger) sheetTrigger.focus({ preventScroll: true });
+  }
+
+  function bindSheets() {
+    document.querySelectorAll('.m-dock button[data-sheet]').forEach(function (b) {
+      b.addEventListener('click', function () { showSheet(b.dataset.sheet, b); });
+    });
+    document.querySelectorAll('[data-close-sheet]').forEach(function (b) {
+      b.addEventListener('click', function () { closeSheet(); });
+    });
+    $('sheetBackdrop').addEventListener('click', function () { closeSheet(); });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && openSheetEl && !$('safetyDialog').open) closeSheet();
+    });
+    // 화면이 넓어지면 시트 상태를 풀어 준다
+    var mq = window.matchMedia('(max-width: 600px)');
+    var onChange = function () { if (!mq.matches) closeSheet(false); };
+    if (mq.addEventListener) mq.addEventListener('change', onChange); else mq.addListener(onChange);
   }
 
   function buildBandTicks() {
@@ -146,6 +212,7 @@
     document.addEventListener('keydown', function (e) {
       if (e.code !== 'Space' || e.repeat) return;
       var t = e.target;
+      if (openSheetEl) return;
       if (t.closest && t.closest('input, button, select, textarea, dialog')) return;
       e.preventDefault();
       togglePlay();
@@ -219,6 +286,20 @@
     $('volumeVal').textContent = fmtPct(st.volume);
 
     renderSession(st);
+    renderMobile(st);
+  }
+
+  var NOISE_NAME = { off: '끄기', brown: '브라운', pink: '핑크', white: '화이트' };
+
+  function renderMobile(st) {
+    var sel = $('presetSelect');
+    var preset = P.PRESETS.filter(function (x) { return x.id === st.presetId; })[0];
+    sel.options[0].hidden = !!preset;
+    sel.value = preset ? preset.id : '';
+    $('presetDesc').textContent = preset ? preset.desc : '프리셋 값을 바꿔 직접 설정한 상태입니다';
+    $('dockSound').textContent = P.MODES[st.mode].name;
+    $('dockNoise').textContent = st.noiseType === 'off' ? '끄기' : NOISE_NAME[st.noiseType] + ' ' + fmtPct(st.noiseLevel);
+    $('dockSession').textContent = (st.program === 'descend' ? '하강 ' : '유지 ') + (st.duration > 0 ? st.duration + '분' : '무제한');
   }
 
   function renderSession(st) {
@@ -420,6 +501,8 @@
   // ───────── 시작 ─────────
 
   buildPresets();
+  buildPresetSelect();
+  bindSheets();
   buildBandTicks();
   bindInputs();
   renderSettings(store.get());

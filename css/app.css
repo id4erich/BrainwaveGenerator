@@ -211,7 +211,9 @@ a.btn:hover { color: var(--text); }
 
 .now-chart { display: flex; flex-direction: column; min-width: 0; }
 .chart-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
-.curve { display: block; width: 100%; height: 280px; margin-top: 12px; }
+/* 캔버스는 상자를 채우기만 한다 (캔버스 크기가 레이아웃 높이를 밀어 올리지 않게) */
+.curve-wrap { position: relative; height: 280px; margin-top: 12px; }
+.curve { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
 .scope-head { margin-top: 16px; }
 .scope { display: block; width: 100%; height: 64px; margin-top: 8px; }
 .legend { display: inline-flex; align-items: center; gap: 6px; }
@@ -349,7 +351,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 @media (max-width: 860px) {
   .controls, .session-grid { grid-template-columns: 1fr; }
   .now { grid-template-columns: 1fr; }
-  .curve { height: 220px; }
+  .curve-wrap { height: 220px; }
 }
 
 @media (max-width: 600px) {
@@ -390,4 +392,113 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* ───────── 휴대폰: 한 화면 구성 + 아래에서 올라오는 시트 ───────── */
+
+.title-actions { display: inline-flex; align-items: center; gap: 4px; }
+.preset-picker, .m-dock, .sheet-close, .sheet-only { display: none; }
+.sheet-backdrop[hidden] { display: none; }
+
+.preset-picker select {
+  width: 100%; height: 48px; padding: 0 40px 0 16px; appearance: none; -webkit-appearance: none;
+  background: var(--raised) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%238c867d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center;
+  border: 1px solid var(--line-strong); border-radius: 12px;
+  color: var(--text); font: 500 16px var(--font);
+}
+.preset-picker-desc { margin-top: 6px; font-size: 13px; line-height: 18px; color: var(--text-3); }
+
+@media (max-width: 600px) {
+  .page {
+    min-height: calc(100dvh - 56px);
+    padding: 12px 16px 16px; gap: 12px;
+  }
+  .presets-block .title-row, .preset-list { display: none; }
+  .preset-picker { display: block; }
+
+  /* 지금 재생 카드가 남는 높이를 채우고, 세션 곡선이 늘었다 줄었다 한다 */
+  .now {
+    flex: 1 1 auto; min-height: 0; padding: 16px; gap: 0;
+    grid-template-columns: 1fr auto;
+    grid-template-rows: auto auto auto minmax(88px, 1fr) auto auto;
+  }
+  .now-side, .now-chart { display: contents; }
+  .now-band { grid-column: 1; grid-row: 1; }
+  .now-stats {
+    grid-column: 2; grid-row: 1; margin: 0; padding: 0; border: 0;
+    display: flex; gap: 8px; align-items: center;
+  }
+  .now-stats dt { display: none; }
+  .now-stats dd { margin: 0; font-size: 13px; line-height: 20px; color: var(--text-2); }
+  .now-stats div + div dd::before { content: "·"; margin-right: 8px; color: var(--text-3); }
+  .now-figure { grid-column: 1 / -1; grid-row: 2; margin-top: 4px; }
+  .now-figure #nowHz { font-size: 52px; }
+  .now-detail { grid-column: 1 / -1; grid-row: 3; margin-top: 6px; }
+  .now-chart .chart-head, .now-chart .scope { display: none; }
+  .curve-wrap {
+    grid-column: 1 / -1; grid-row: 4;
+    height: auto; min-height: 88px; margin-top: 12px;
+  }
+  .transport { grid-column: 1 / -1; grid-row: 5; margin-top: 12px; }
+  .volume { grid-column: 1 / -1; grid-row: 6; margin-top: 12px; }
+
+  /* 세부 설정 바로가기 */
+  .m-dock { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .m-dock button {
+    display: flex; flex-direction: column; align-items: flex-start; gap: 2px;
+    min-height: 56px; padding: 8px 10px; border-radius: 12px; cursor: pointer;
+    background: var(--card); border: 1px solid var(--line); text-align: left;
+    transition: background-color var(--fast) var(--ease), transform var(--fast) var(--ease);
+  }
+  .m-dock button:active { transform: scale(0.97); background: var(--raised); }
+  .dock-label { font-size: 12px; line-height: 16px; color: var(--text-3); }
+  .dock-value {
+    max-width: 100%; font-size: 13px; line-height: 18px; color: var(--text);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* 시트 */
+  .m-sheet {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    max-height: 85dvh; overflow-y: auto; overscroll-behavior: contain;
+    margin: 0; padding: 8px 16px calc(24px + env(safe-area-inset-bottom));
+    background: var(--card); border: 1px solid var(--line-strong); border-bottom: 0;
+    border-radius: 20px 20px 0 0;
+    box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.45);
+    transform: translateY(100%); visibility: hidden;
+    transition: transform 300ms var(--ease), visibility 0s linear 300ms;
+  }
+  .m-sheet.open { transform: none; visibility: visible; transition: transform 300ms var(--ease); }
+  .m-sheet::before {
+    content: ""; display: block; width: 36px; height: 4px; border-radius: 2px;
+    margin: 4px auto 12px; background: var(--line-strong);
+  }
+  .m-sheet:focus { outline: none; }
+  .m-sheet > .title-row { position: sticky; top: -8px; z-index: 1; margin: 0 -16px 8px; padding: 8px 16px; background: var(--card); }
+  .m-sheet .block-title { font-size: 16px; color: var(--text); }
+  .sheet-close {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 36px; height: 36px; margin-right: -8px; border: 0; border-radius: 10px;
+    background: none; color: var(--text-2); cursor: pointer;
+  }
+  .sheet-close:active { background: var(--raised); }
+  .sheet-only { display: flex; }
+  .footer.m-sheet { display: block; border-top: 1px solid var(--line-strong); font-size: 14px; }
+  .footer.m-sheet p { margin-top: 4px; }
+  .footer.m-sheet .footer-actions { margin-top: 16px; flex-direction: column; align-items: stretch; }
+  .footer.m-sheet .footer-actions .btn { justify-content: flex-start; height: 44px; }
+  .sheet-backdrop { position: fixed; inset: 0; z-index: 30; background: rgba(8, 7, 6, 0.6); }
+  body.sheet-open { overflow: hidden; }
+}
+
+/* 키가 작은 휴대폰 (iPhone SE 등): 여백과 숫자를 조금 줄인다 */
+@media (max-width: 600px) and (max-height: 600px) {
+  .page { padding: 8px 16px 12px; gap: 8px; }
+  .preset-picker select { height: 44px; }
+  .preset-picker-desc { display: none; }
+  .now { padding: 12px 16px; }
+  .now-figure #nowHz { font-size: 44px; }
+  .curve-wrap { min-height: 72px; margin-top: 8px; }
+  .transport, .volume { margin-top: 8px; }
+  .m-dock button { min-height: 48px; padding: 6px 10px; }
 }
