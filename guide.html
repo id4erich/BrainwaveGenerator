@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#141312">
+  <title>사용법 · NeuroWave Studio</title>
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/guide.css">
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+      <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+      <symbol id="i-external" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    </defs>
+  </svg>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">NeuroWave <span>Studio</span></div>
+      <div class="topbar-meta">
+        <a class="btn btn-quiet" href="index.html">
+          <svg class="icon"><use href="#i-back"/></svg>
+          앱으로 돌아가기
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <div class="guide">
+    <nav class="guide-nav" aria-label="사용법 목차">
+      <h1 class="guide-title">사용법</h1>
+      <label class="guide-picker">
+        <span class="sr-only">항목 선택</span>
+        <select id="topicSelect"></select>
+      </label>
+      <div class="guide-list" id="topicList"></div>
+    </nav>
+
+    <main class="guide-main" id="guideMain" tabindex="-1">
+
+      <!-- ───────── 시작하기 ───────── -->
+      <article class="topic" id="start" data-group="시작하기" data-label="처음 쓰는 법">
+        <p class="topic-kicker">시작하기</p>
+        <h2>처음 쓰는 법</h2>
+        <p class="lede">목적에 맞는 프리셋을 고르고 재생을 누르면 됩니다. 나머지 설정은 프리셋이 알아서 맞춥니다.</p>
+        <figure class="fig"><div data-fig="start"></div><figcaption>프리셋 → 이어폰 → 볼륨 → 재생</figcaption></figure>
+        <ol class="steps">
+          <li>
+            <strong>프리셋을 고릅니다</strong>
+            <span>잠들기 전이면 깊은 수면, 공부나 독서 전이면 이완된 집중처럼 목적에 맞는 것을 누릅니다.</span>
+          </li>
+          <li>
+            <strong>이어폰을 낍니다</strong>
+            <span>화면 오른쪽 위에 "이어폰 필요"가 보이면 스테레오 이어폰이 있어야 합니다. "스피커 가능"이면 스피커로도 됩니다.</span>
+          </li>
+          <li>
+            <strong>볼륨을 작게 하고 재생합니다</strong>
+            <span>처음에는 안전 안내가 한 번 나옵니다. 확인하면 바로 재생됩니다. 배경에 은은하게 깔리는 정도가 적당합니다.</span>
+          </li>
+          <li>
+            <strong>그대로 두면 됩니다</strong>
+            <span>세션 길이를 정했다면 끝나기 30초 전부터 소리가 줄어들고 저절로 멈춥니다. 다른 탭으로 옮겨도 계속 진행됩니다.</span>
+          </li>
+        </ol>
+        <div class="note">
+          <strong>스페이스 바</strong>로 재생과 일시정지를 바꿀 수 있습니다. 입력란이나 버튼에 커서가 있을 때는 동작하지 않습니다.
+        </div>
+      </article>
+
+      <article class="topic" id="how" data-group="시작하기" data-label="어떻게 동작하나요">
+        <p class="topic-kicker">시작하기</p>
+        <h2>어떻게 동작하나요</h2>
+        <p class="lede">일정한 간격으로 커졌다 작아지는 소리(맥놀이)를 들려 줍니다. 그 간격이 1초에 몇 번인지가 화면에 보이는 주파수(Hz)입니다.</p>
+        <p>뇌파는 1초에 몇 번 진동하느냐에 따라 대역으로 나눕니다. 이 앱은 목표 대역과 같은 빠르기의 맥놀이를 들려 줘서, 그 상태로 들어가는 것을 돕도록 만들었습니다.</p>
+        <figure class="fig"><div data-fig="bands"></div><figcaption>가로축은 로그 눈금입니다. 점은 각 프리셋의 주파수입니다.</figcaption></figure>
+        <table class="spec">
+          <thead><tr><th>기호</th><th>대역</th><th>범위</th><th>흔히 연결되는 상태</th></tr></thead>
+          <tbody>
+            <tr><td class="sym">δ</td><td>델타</td><td class="num">0.5–4 Hz</td><td>깊은 잠</td></tr>
+            <tr><td class="sym">θ</td><td>세타</td><td class="num">4–8 Hz</td><td>졸림, 깊은 이완, 명상</td></tr>
+            <tr><td class="sym">α</td><td>알파</td><td class="num">8–13 Hz</td><td>편안하게 깨어 있음</td></tr>
+            <tr><td class="sym">β</td><td>베타</td><td class="num">13–30 Hz</td><td>집중, 생각</td></tr>
+            <tr><td class="sym">γ</td><td>감마</td><td class="num">30–45 Hz</td><td>높은 수준의 정보 처리</td></tr>
+          </tbody>
+        </table>
+        <div class="note">
+          뇌파가 소리를 따라간다는 연구 결과는 엇갈립니다. 이 앱은 휴식과 집중을 돕는 소리이며 의료 기기가 아닙니다. 자세한 내용은 <a href="#evidence">근거와 한계</a>를 보세요.
+        </div>
+      </article>
+
+      <!-- ───────── 프리셋 ───────── -->
+      <article class="topic" id="preset-sleep" data-group="프리셋" data-label="깊은 수면" data-preset="sleep">
+        <p class="topic-kicker">프리셋</p>
+        <h2><span class="sym">δ</span> 깊은 수면</h2>
+        <p class="lede">잠들기 전에 켜 두는 프리셋입니다. 알파에서 시작해 30분에 걸쳐 델타까지 천천히 내려가고, 끝나면 저절로 멈춥니다.</p>
+        <figure class="fig"><div data-fig="preset"></div><figcaption data-caption></figcaption></figure>
+        <div class="preset-spec" data-spec></div>
+        <h3>이럴 때 쓰세요</h3>
+        <ul>
+          <li>누워서 잠들기까지 시간이 오래 걸릴 때</li>
+          <li>주변 소음 때문에 잠이 잘 안 올 때. 핑크 노이즈가 생활 소음을 덮어 줍니다</li>
+        </ul>
+        <h3>진행 순서</h3>
+        <p>처음 2분은 10 Hz를 유지하고, 그 뒤 약 21분 동안 3 Hz까지 내려갑니다. 남은 시간은 3 Hz를 유지하다가 마지막 30초 동안 소리가 줄어들며 멈춥니다. 화면의 세션 곡선이 이 순서를 그대로 보여 줍니다.</p>
+        <h3>알아 두세요</h3>
+        <ul>
+          <li>바이노럴 방식이라 이어폰이 있어야 합니다. 누워서 쓰기 불편하면 방식을 모노럴로 바꿔 스피커로 들어도 됩니다</li>
+          <li>3 Hz는 수면 중 3 Hz 바이노럴 비트를 시험한 연구(24명)를 따랐습니다</li>
+        </ul>
+      </article>
+
+      <article class="topic" id="preset-meditation" data-group="프리셋" data-label="명상" data-preset="meditation">
+        <p class="topic-kicker">프리셋</p>
+        <h2><span class="sym">θ</span> 명상</h2>
+        <p class="lede">세타 6 Hz를 일정하게 유지합니다. 직접 멈출 때까지 계속 재생합니다.</p>
+        <figure class="fig"><div data-fig="preset"></div><figcaption data-caption></figcaption></figure>
+        <div class="preset-spec" data-spec></div>
+        <h3>이럴 때 쓰세요</h3>
+        <ul>
+          <li>눈을 감고 호흡에 집중하는 명상을 할 때</li>
+          <li>긴장을 풀고 쉬고 싶을 때</li>
+        </ul>
+        <h3>알아 두세요</h3>
+        <ul>
+          <li>정해진 시간만 하고 싶다면 세션 길이를 15분이나 30분으로 고르세요</li>
+          <li>세타 대역의 효과는 연구마다 결과가 엇갈립니다</li>
+        </ul>
+      </article>
+
+      <article class="topic" id="preset-focus" data-group="프리셋" data-label="이완된 집중" data-preset="focus">
+        <p class="topic-kicker">프리셋</p>
+        <h2><span class="sym">α</span> 이완된 집중</h2>
+        <p class="lede">알파 10 Hz를 모노럴 방식으로 들려 줍니다. 두 음을 미리 섞어 보내므로 스피커로도 맥놀이가 들립니다.</p>
+        <figure class="fig"><div data-fig="preset"></div><figcaption data-caption></figcaption></figure>
+        <div class="preset-spec" data-spec></div>
+        <h3>이럴 때 쓰세요</h3>
+        <ul>
+          <li>공부나 독서를 시작하기 전에 마음을 가라앉히고 싶을 때</li>
+          <li>이어폰 없이 책상 스피커로 틀어 두고 싶을 때</li>
+        </ul>
+        <h3>알아 두세요</h3>
+        <ul>
+          <li>소리를 과제 전에 미리 듣는 편이 과제 중에만 듣는 것보다 효과가 컸다는 메타분석이 있습니다. 시작 10–15분 전에 켜 두세요</li>
+          <li>모노럴이 바이노럴보다 뇌파 반응이 더 강하게 나왔다는 연구를 따라 이 방식을 골랐습니다</li>
+        </ul>
+      </article>
+
+      <article class="topic" id="preset-flow" data-group="프리셋" data-label="몰입" data-preset="flow">
+        <p class="topic-kicker">프리셋</p>
+        <h2><span class="sym">β</span> 몰입</h2>
+        <p class="lede">베타 16 Hz를 아이소크로닉 방식으로 들려 줍니다. 한 음을 1초에 16번 켜고 끄므로 리듬이 또렷합니다.</p>
+        <figure class="fig"><div data-fig="preset"></div><figcaption data-caption></figcaption></figure>
+        <div class="preset-spec" data-spec></div>
+        <h3>이럴 때 쓰세요</h3>
+        <ul>
+          <li>생각을 오래 붙잡아야 하는 작업을 할 때</li>
+          <li>잠이 덜 깬 오전에 정신을 들게 하고 싶을 때</li>
+        </ul>
+        <h3>알아 두세요</h3>
+        <ul>
+          <li>펄스가 또렷해서 오래 들으면 피곤할 수 있습니다. 펄스 길이를 늘리면 덜 딱딱하게 들립니다</li>
+          <li>잠들기 전에는 쓰지 마세요</li>
+        </ul>
+      </article>
+
+      <article class="topic" id="preset-gamma40" data-group="프리셋" data-label="40 Hz" data-preset="gamma40">
+        <p class="topic-kicker">프리셋</p>
+        <h2><span class="sym">γ</span> 40 Hz</h2>
+        <p class="lede">1 kHz 톤을 1초에 40번, 짧게 끊어 들려 줍니다. 40 Hz 자극을 다룬 연구를 참고한 설정입니다.</p>
+        <figure class="fig"><div data-fig="preset"></div><figcaption data-caption></figcaption></figure>
+        <div class="preset-spec" data-spec></div>
+        <h3>알아 두세요</h3>
+        <ul>
+          <li>생쥐 연구는 1 ms 길이의 10 kHz 톤을 40 Hz로 반복했습니다. 사람에게는 10 kHz가 날카롭게 들려, 이 앱은 1 kHz로 낮췄습니다</li>
+          <li>사람 대상 연구는 아직 소규모이며, 안전성은 확인했지만 효과를 입증하지는 못했습니다. 질병의 예방이나 치료를 기대하고 쓰지 마세요</li>
+          <li>높고 빠른 펄스라 귀가 쉽게 피로해집니다. 볼륨을 특히 작게 하세요</li>
+        </ul>
+      </article>
+
+      <!-- ───────── 설정 ───────── -->
+      <article class="topic" id="mode" data-group="설정" data-label="합성 방식">
+        <p class="topic-kicker">설정 · 소리</p>
+        <h2>합성 방식</h2>
+        <p class="lede">맥놀이를 만드는 방법은 세 가지입니다. 이어폰이 있는지, 리듬이 얼마나 또렷하길 원하는지에 따라 고르세요.</p>
+        <div class="modes">
+          <section class="mode-card">
+            <figure><svg class="wave" data-wave="binaural" viewBox="0 0 320 72" aria-hidden="true"></svg></figure>
+            <h3>바이노럴 <small>이어폰 필요</small></h3>
+            <p>왼쪽 귀와 오른쪽 귀에 조금 다른 음을 보냅니다. 예를 들어 왼쪽 145 Hz, 오른쪽 155 Hz면 머릿속에서 그 차이인 10 Hz 맥놀이가 들립니다. 스피커로 들으면 두 소리가 공기 중에서 섞여 효과가 사라집니다.</p>
+          </section>
+          <section class="mode-card">
+            <figure><svg class="wave" data-wave="monaural" viewBox="0 0 320 72" aria-hidden="true"></svg></figure>
+            <h3>모노럴 <small>스피커 가능</small></h3>
+            <p>두 음을 미리 섞어서 양쪽 귀에 똑같이 보냅니다. 소리 자체가 커졌다 작아지므로 스피커로도 맥놀이가 들립니다.</p>
+          </section>
+          <section class="mode-card">
+            <figure><svg class="wave" data-wave="isochronic" viewBox="0 0 320 72" aria-hidden="true"></svg></figure>
+            <h3>아이소크로닉 <small>스피커 가능</small></h3>
+            <p>한 음을 일정한 간격으로 켜고 끕니다. 리듬이 가장 또렷하지만, 그만큼 귀에 자극이 큽니다.</p>
+          </section>
+        </div>
+        <p class="caption">그림의 파형은 원리를 보여 주기 위해 실제보다 느리게 그렸습니다.</p>
+      </article>
+
+      <article class="topic" id="frequency" data-group="설정" data-label="주파수와 톤">
+        <p class="topic-kicker">설정 · 소리</p>
+        <h2>주파수와 톤</h2>
+        <p class="lede">소리 카드의 슬라이더 네 개입니다. 대부분은 프리셋 값 그대로 두면 됩니다.</p>
+        <figure class="fig"><div data-fig="beat"></div><figcaption>반송파 150 Hz, 목표 10 Hz일 때. 두 음의 차이만큼 소리가 커졌다 작아집니다 (원리를 보이려고 실제보다 느리게 그렸습니다).</figcaption></figure>
+        <dl class="defs">
+          <div>
+            <dt>목표 주파수 · 시작 주파수</dt>
+            <dd>맥놀이가 1초에 몇 번 반복되는지입니다. 슬라이더 아래의 δ θ α β γ가 대역을 보여 주고, 지금 대역이 호박색으로 표시됩니다. 진행 방식이 하강이면 이름이 "시작 주파수"로 바뀌고, 이 값에서 3 Hz까지 내려갑니다. 낮은 대역을 세밀하게 고를 수 있도록 왼쪽이 넓게 벌어져 있습니다.</dd>
+          </div>
+          <div>
+            <dt>반송파</dt>
+            <dd>실제로 들리는 음의 높이입니다. 낮을수록 웅웅거리고 높을수록 또렷합니다. 바이노럴은 1000 Hz를 넘으면 맥놀이가 잘 들리지 않으므로, 바이노럴에서는 150–450 Hz를 권합니다.</dd>
+          </div>
+          <div>
+            <dt>펄스 길이 <small>아이소크로닉에서만</small></dt>
+            <dd>한 번 켜질 때 소리가 나는 시간의 비율입니다. 짧으면 똑똑 끊기는 소리, 길면 부드럽게 출렁이는 소리가 됩니다.
+              <figure class="fig fig-inline"><div data-fig="duty"></div></figure></dd>
+          </div>
+          <div>
+            <dt>톤 크기</dt>
+            <dd>배경 노이즈와 섞이는 비율입니다. 전체 볼륨은 재생 버튼 아래 슬라이더로 조절합니다.</dd>
+          </div>
+        </dl>
+        <div class="note">재생 중에 목표 주파수를 바꾸면 끝나는 시각은 그대로 두고 새 주파수를 유지합니다. 하강 중에 시작 주파수를 바꾸면 그 주파수에서 새 세션이 시작되고, 소리는 3초에 걸쳐 부드럽게 옮겨 갑니다.</div>
+      </article>
+
+      <article class="topic" id="noise" data-group="설정" data-label="배경 노이즈">
+        <p class="topic-kicker">설정</p>
+        <h2>배경 노이즈</h2>
+        <p class="lede">톤 아래에 깔리는 잔잔한 소리입니다. 바깥 소음을 덮고, 순수한 톤만 들을 때의 피로를 줄여 줍니다.</p>
+        <figure class="fig"><div data-fig="noise"></div><figcaption>노이즈 종류별 음 높이에 따른 세기. 점선 오른쪽은 밝기 설정으로 깎이는 부분입니다 (기본 1,600 Hz).</figcaption></figure>
+        <table class="spec">
+          <thead><tr><th>종류</th><th>소리</th><th>잘 덮는 소음</th></tr></thead>
+          <tbody>
+            <tr><td>브라운</td><td>낮게 깔리는 소리. 멀리서 들리는 파도</td><td>차 소리, 층간 소음처럼 낮은 소음</td></tr>
+            <tr><td>핑크</td><td>고르게 퍼지는 소리. 빗소리</td><td>말소리, 생활 소음</td></tr>
+            <tr><td>화이트</td><td>모든 높이가 고른 소리. 라디오 잡음</td><td>높은 음, 갑자기 나는 소리</td></tr>
+          </tbody>
+        </table>
+        <dl class="defs">
+          <div>
+            <dt>노이즈 크기</dt>
+            <dd>노이즈만의 크기입니다. 톤이 묻히지 않을 만큼만 올리세요.</dd>
+          </div>
+          <div>
+            <dt>밝기</dt>
+            <dd>노이즈의 높은 음을 얼마나 남길지 정합니다. 왼쪽으로 갈수록 어둡고 부드러워집니다. 잠들 때는 1,000 Hz 안팎으로 낮추면 편합니다.</dd>
+          </div>
+        </dl>
+        <div class="note">노이즈는 20초 길이를 반복하지만, 이음새를 겹쳐 처리해 반복되는 지점에서 딸깍 소리가 나지 않습니다. 종류를 바꾸면 1초에 걸쳐 자연스럽게 넘어갑니다.</div>
+      </article>
+
+      <article class="topic" id="session" data-group="설정" data-label="세션과 타이머">
+        <p class="topic-kicker">설정</p>
+        <h2>세션과 타이머</h2>
+        <p class="lede">얼마 동안, 어떻게 진행할지 정합니다.</p>
+        <figure class="fig"><div data-fig="programs"></div><figcaption>30분 세션 기준. 회색 띠는 끝나기 전 30초의 페이드 아웃입니다.</figcaption></figure>
+        <dl class="defs">
+          <div>
+            <dt>주파수 유지</dt>
+            <dd>목표 주파수를 끝까지 같게 유지합니다.</dd>
+          </div>
+          <div>
+            <dt>3 Hz까지 하강</dt>
+            <dd>시작 주파수에서 3 Hz(델타)까지 천천히 내려갑니다. 처음에는 시작 주파수를 잠깐 유지하고(전체의 10%, 최대 2분), 이어서 전체의 70% 동안 내려간 뒤, 남은 시간은 3 Hz를 유지합니다. 길이가 있어야 하므로 무제한은 고를 수 없습니다.</dd>
+          </div>
+          <div>
+            <dt>길이</dt>
+            <dd>무제한, 15·30·45·60분 중에서 고르거나 오른쪽 칸에 1–480분을 직접 넣습니다. 길이가 있으면 끝나기 30초 전부터 소리가 줄어들고 저절로 멈춥니다.</dd>
+          </div>
+        </dl>
+        <h3>재생 중에 바꾸면</h3>
+        <ul>
+          <li>프리셋, 진행 방식, 길이를 바꾸면 지금부터 새 세션으로 셉니다. 수면 타이머처럼 "지금부터 30분"이 됩니다</li>
+          <li>일시정지하면 세션 시계도 멈춥니다. 계속을 누르면 남은 시간부터 이어집니다</li>
+          <li>정지를 누르면 세션이 끝나고, 다음 재생은 처음부터 시작합니다</li>
+        </ul>
+      </article>
+
+      <!-- ───────── 화면 ───────── -->
+      <article class="topic" id="screen" data-group="화면" data-label="화면 읽는 법">
+        <p class="topic-kicker">화면</p>
+        <h2>화면 읽는 법</h2>
+        <p class="lede">가운데 카드가 지금 무엇이 재생되는지 보여 줍니다.</p>
+        <figure class="fig"><div data-fig="screen"></div><figcaption>번호는 아래 설명의 순서와 같습니다.</figcaption></figure>
+        <dl class="defs">
+          <div>
+            <dt><span class="badge">1</span>큰 숫자</dt>
+            <dd>지금 들리는 맥놀이 주파수입니다. 위에 대역 기호와 이름이, 아래에 왼쪽·오른쪽 귀의 실제 음 높이가 나옵니다. 아이소크로닉에서는 톤 높이와 1초당 펄스 수가 나옵니다.</dd>
+          </div>
+          <div>
+            <dt><span class="badge">2</span>세션 곡선</dt>
+            <dd>가로는 시간, 세로는 주파수입니다. 세로축은 δ부터 γ까지 대역별 띠로 나뉩니다. 재생 전에는 계획 전체가 실선으로 보입니다. 재생 중에는 지나온 부분이 실선, 남은 부분이 점선이 되고, 호박색 점이 현재 위치입니다.</dd>
+          </div>
+          <div>
+            <dt><span class="badge">3</span>좌우 파형</dt>
+            <dd>스피커로 나가는 실제 소리입니다. 흰 선이 왼쪽, 회색 선이 오른쪽입니다. 바이노럴에서는 두 선이 조금씩 어긋나고, 모노럴에서는 겹칩니다.</dd>
+          </div>
+          <div>
+            <dt><span class="badge">4</span>남은 시간</dt>
+            <dd>세션이 끝날 때까지 남은 시간입니다. 길이가 무제한이면 "무제한"으로 표시됩니다.</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="topic" id="settings-file" data-group="화면" data-label="설정 저장과 공유">
+        <p class="topic-kicker">화면</p>
+        <h2>설정 저장과 공유</h2>
+        <p class="lede">바꾼 설정은 이 브라우저에 자동으로 저장되어, 다음에 열어도 그대로 남아 있습니다.</p>
+        <dl class="defs">
+          <div>
+            <dt>설정 내보내기</dt>
+            <dd>지금 설정을 JSON 파일로 내려받습니다. 다른 기기나 브라우저로 옮길 때 씁니다.</dd>
+          </div>
+          <div>
+            <dt>가져오기</dt>
+            <dd>내보낸 파일을 불러옵니다. 범위를 벗어난 값은 허용 범위 안으로 맞춰서 적용합니다.</dd>
+          </div>
+          <div>
+            <dt>기본값</dt>
+            <dd>처음 설정(깊은 수면)으로 되돌립니다.</dd>
+          </div>
+        </dl>
+      </article>
+
+      <!-- ───────── 도움말 ───────── -->
+      <article class="topic" id="safety" data-group="도움말" data-label="안전하게 듣기">
+        <p class="topic-kicker">도움말</p>
+        <h2>안전하게 듣기</h2>
+        <ul class="checks">
+          <li><strong>볼륨은 작게.</strong> 대화를 방해하지 않을 정도면 충분합니다. 기본 볼륨은 30%이고, 큰 소리가 나지 않도록 마지막 단계에서 한 번 더 제한합니다</li>
+          <li><strong>운전하거나 기계를 다룰 때는 듣지 마세요.</strong> 졸리게 만들 수 있습니다</li>
+          <li><strong>뇌전증이나 청각 과민 병력이 있다면</strong> 듣기 전에 전문가와 상의하세요. 특히 아이소크로닉과 40 Hz는 자극이 강합니다</li>
+          <li><strong>불편하면 바로 멈추세요.</strong> 두통, 어지러움, 귀 먹먹함이 느껴지면 정지하고 쉬세요</li>
+          <li><strong>의료 기기가 아닙니다.</strong> 불면이나 불안이 계속되면 전문가에게 도움을 받으세요</li>
+        </ul>
+      </article>
+
+      <article class="topic" id="troubleshoot" data-group="도움말" data-label="문제 해결">
+        <p class="topic-kicker">도움말</p>
+        <h2>문제 해결</h2>
+        <dl class="faq">
+          <div>
+            <dt>재생을 눌렀는데 소리가 안 나요</dt>
+            <dd>기기 볼륨과 앱의 볼륨 슬라이더를 확인하세요. 상태가 "막힘"이면 브라우저가 소리 재생을 막은 것이니 재생을 한 번 더 누르세요. iPhone은 무음 스위치가 켜져 있으면 소리가 나지 않습니다.</dd>
+          </div>
+          <div>
+            <dt>맥놀이가 잘 안 들려요</dt>
+            <dd>바이노럴인데 스피커로 듣고 있다면 이어폰을 끼거나 모노럴로 바꾸세요. 노이즈가 너무 크면 맥놀이가 묻히니 노이즈 크기를 줄여 보세요.</dd>
+          </div>
+          <div>
+            <dt>화면을 끄면 멈추나요</dt>
+            <dd>컴퓨터와 Android에서는 다른 탭으로 옮기거나 화면을 꺼도 대체로 계속됩니다. 하강과 종료 일정은 소리를 시작할 때 미리 예약해 두기 때문입니다. iPhone과 iPad의 Safari는 화면이 잠기면 소리를 멈추므로, 화면을 켜 둔 채로 쓰세요.</dd>
+          </div>
+          <div>
+            <dt>설정이 바뀌어 있어요</dt>
+            <dd>설정은 브라우저에 저장됩니다. 앱이 업데이트되면서 프리셋 값이 바뀌었을 수 있으니, 프리셋을 한 번 다시 누르거나 기본값을 누르세요.</dd>
+          </div>
+          <div>
+            <dt>인터넷이 없어도 되나요</dt>
+            <dd>한 번 연 뒤에는 브라우저가 파일을 기억하는 동안 동작합니다. 내려받은 폴더의 index.html을 직접 열어도 됩니다.</dd>
+          </div>
+        </dl>
+      </article>
+
+      <article class="topic" id="evidence" data-group="도움말" data-label="근거와 한계">
+        <p class="topic-kicker">도움말</p>
+        <h2>근거와 한계</h2>
+        <p class="lede">소리로 뇌파를 이끈다는 생각은 연구가 진행 중인 분야입니다. 이 앱은 그 연구에서 쓰인 설정을 참고했지만, 효과를 약속하지 않습니다.</p>
+        <ul>
+          <li>바이노럴 비트와 뇌파를 다룬 연구 14편을 모은 리뷰(2023)에서, 뇌파가 소리를 따라갔다는 결과는 5편, 그렇지 않았다는 결과는 8편이었습니다</li>
+          <li>기억·주의·불안을 다룬 메타분석(2019)에서는 중간 크기의 효과가 나왔지만, 주파수와 듣는 시점에 따라 차이가 컸습니다</li>
+          <li>배경 노이즈가 수면을 돕는다는 근거의 질은 낮게 평가됩니다. 그중 핑크 노이즈 연구가 비교적 긍정적이었습니다</li>
+        </ul>
+        <p>프리셋마다 어떤 연구를 참고했고 무엇이 확인되지 않았는지는 근거 문서에 정리해 두었습니다.</p>
+        <p><a class="ext" href="https://github.com/id4erich/BrainwaveGenerator/blob/main/docs/preset-evidence.md" target="_blank" rel="noopener">프리셋 수치 근거 검토 문서 <svg class="icon"><use href="#i-external"/></svg></a></p>
+      </article>
+
+      <nav class="pager" id="pager" aria-label="이전, 다음 항목"></nav>
+    </main>
+  </div>
+
+  <script src="js/presets.js"></script>
+  <script src="js/schedule.js"></script>
+  <script src="js/guide.js"></script>
+</body>
+</html>

@@ -124,8 +124,16 @@ button, input { font: inherit; color: inherit; }
 }
 
 .block-title { font-size: 14px; font-weight: 500; color: var(--text-2); line-height: 20px; }
-.block > .block-title { margin-bottom: 12px; }
-.card > .block-title { margin-bottom: 16px; }
+.block > .block-title, .block > .title-row { margin-bottom: 12px; }
+.card > .block-title, .card > .title-row { margin-bottom: 16px; }
+.title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.help-link {
+  font-size: 13px; font-weight: 400; color: var(--text-3); text-decoration: none;
+  transition: color var(--fast) var(--ease);
+}
+.help-link:hover { color: var(--text); text-decoration: underline; text-decoration-color: var(--accent); text-underline-offset: 3px; }
+a.btn { text-decoration: none; color: var(--text-2); }
+a.btn:hover { color: var(--text); }
 .meta { font-size: 12px; line-height: 16px; color: var(--text-3); font-family: var(--font-mono); }
 .hint { font-size: 13px; color: var(--text-3); margin-top: 8px; min-height: 20px; }
 
@@ -333,6 +341,7 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 
 @media (max-width: 600px) {
   .topbar-inner { padding: 0 16px; }
+  .topbar-meta { gap: 4px; }
   .output-hint span { display: none; }
   .page { padding: 16px 16px 32px; gap: 16px; }
   .card { padding: 20px 16px; }

@@ -429,6 +429,13 @@
     $('statusText').textContent = '지원 안 됨';
     $('sessionHint').textContent = '이 브라우저는 필요한 Web Audio 기능을 지원하지 않습니다. 최신 Chrome, Edge, Firefox, Safari에서 열어 주세요.';
   }
+  // 사용법 페이지의 "앱에서 이 프리셋 열기" (./#preset=sleep)
+  var m = /^#preset=([\w-]+)$/.exec(location.hash);
+  if (m) {
+    var btn = document.querySelector('.preset[data-id="' + m[1] + '"]');
+    if (btn) btn.click();
+    history.replaceState(null, '', location.pathname + location.search);
+  }
   var initial = freshPlan(store.get());
   display = { points: initial.points, total: initial.total };
   requestAnimationFrame(frame);
