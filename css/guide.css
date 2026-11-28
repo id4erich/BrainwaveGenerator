@@ -190,3 +190,7 @@ a { color: inherit; }
   .preset-spec dl { grid-template-columns: 1fr; }
   .topbar .btn-quiet { padding: 0 8px; }
 }
+
+@media (max-width: 340px) {
+  .xs-hide { display: none; }
+}

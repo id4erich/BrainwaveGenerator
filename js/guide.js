@@ -408,7 +408,7 @@
       else a.removeAttribute('aria-current');
     });
     select.value = cur.id;
-    document.title = cur.dataset.label + ' · 사용법 · NeuroWave Studio';
+    document.title = cur.dataset.label + ' · 사용법 · AVIYO Republic';
     pager.innerHTML = pagerLink(topics[idx - 1], 'prev') + pagerLink(topics[idx + 1], 'next');
     if (focus) {
       var top = main.getBoundingClientRect().top + window.scrollY - 16;

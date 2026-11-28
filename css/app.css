@@ -1,5 +1,5 @@
 /*
- * NeuroWave Studio
+ * AVIYO Republic
  * 방향: 불 꺼진 침실 머리맡의 측정기. 따뜻한 기운이 아주 약한 무채색 표면,
  * 청색광 대신 호박색 강조 하나. 색은 세션 곡선에만 모은다.
  * 디자인 패스: unslop by Damir Sokolovsky (@heydamir), CC BY 4.0
@@ -80,8 +80,17 @@ button, input { font: inherit; color: inherit; }
   max-width: 1200px; margin: 0 auto; padding: 0 32px;
   height: 56px; display: flex; align-items: center; justify-content: space-between; gap: 16px;
 }
-.brand { font-size: 16px; font-weight: 600; line-height: 1; }
-.brand span { color: var(--text-3); font-weight: 400; }
+.brand {
+  display: inline-flex; align-items: center; gap: 10px; flex: none;
+  color: var(--text); text-decoration: none;
+}
+.brand-logo {
+  width: 32px; height: 32px; border-radius: 50%; flex: none;
+  object-fit: cover; object-position: 50% 30%;
+  background: var(--text); box-shadow: 0 0 0 1px var(--line-strong);
+}
+.brand-name { font-size: 16px; font-weight: 600; line-height: 1; white-space: nowrap; }
+.brand-name span { color: var(--text-3); font-weight: 400; }
 .topbar-meta { display: flex; align-items: center; gap: 16px; }
 .output-hint { display: inline-flex; align-items: center; gap: 8px; color: var(--text-2); font-size: 13px; }
 
@@ -341,7 +350,8 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
 
 @media (max-width: 600px) {
   .topbar-inner { padding: 0 16px; }
-  .topbar-meta { gap: 4px; }
+  .topbar-meta { gap: 0; min-width: 0; }
+  .topbar .btn-quiet { padding: 0 8px; }
   .output-hint span { display: none; }
   .page { padding: 16px 16px 32px; gap: 16px; }
   .card { padding: 20px 16px; }
@@ -351,6 +361,14 @@ input[type="range"]:focus-visible::-moz-range-thumb { outline: 2px solid var(--a
   .duration-row { flex-direction: column; }
   .custom-min { height: 40px; }
   .seg-3 button small { display: none; }
+}
+
+@media (max-width: 379px) {
+  /* 아주 좁은 화면: 안전 안내는 아이콘만 (이름은 화면 읽기 프로그램에 그대로 남는다) */
+  .topbar .btn-text {
+    position: absolute; width: 1px; height: 1px; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

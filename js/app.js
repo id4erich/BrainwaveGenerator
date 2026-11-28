@@ -379,7 +379,7 @@
     var p = P.PRESETS.filter(function (x) { return x.id === st.presetId; })[0];
     navigator.mediaSession.metadata = new MediaMetadata({
       title: p ? p.name : '직접 설정',
-      artist: 'NeuroWave Studio'
+      artist: 'AVIYO Republic'
     });
   }
 
@@ -394,11 +394,11 @@
   // ───────── 설정 파일 ─────────
 
   function exportSettings() {
-    var body = JSON.stringify({ app: 'NeuroWave Studio', version: 1, settings: store.get() }, null, 2);
+    var body = JSON.stringify({ app: 'AVIYO Republic', version: 1, settings: store.get() }, null, 2);
     var url = URL.createObjectURL(new Blob([body], { type: 'application/json' }));
     var a = document.createElement('a');
     a.href = url;
-    a.download = 'neurowave-settings.json';
+    a.download = 'aviyo-settings.json';
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -413,7 +413,7 @@
       var data = JSON.parse(text);
       store.set(data && data.settings ? data.settings : data, { source: 'import' });
     }).catch(function () {
-      $('sessionHint').textContent = '설정 파일을 읽지 못했습니다. NeuroWave Studio에서 내보낸 JSON 파일인지 확인하세요.';
+      $('sessionHint').textContent = '설정 파일을 읽지 못했습니다. AVIYO Republic에서 내보낸 JSON 파일인지 확인하세요.';
     });
   }
 
