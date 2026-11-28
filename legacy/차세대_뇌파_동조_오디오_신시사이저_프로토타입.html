@@ -1,0 +1,3141 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="aurora">
+  <title>차세대 뇌파 동조 오디오 신시사이저</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Geist+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* 1. Aurora Style Tokens */
+      --background: #0c1214;
+      --surface-container-low: #111a1e;
+      --surface-container: #152024;
+      --surface-container-high: #1c2a30;
+
+      --on-surface: #edf3f5;
+      --on-surface-variant: #94a8b0;
+
+      --outline: #38515c;
+      --outline-variant: #213138;
+
+      --primary: #63c7d6;
+      --on-primary: #081214;
+      --primary-container: #163840;
+      --on-primary-container: #c7f0f7;
+      --secondary: #5d7882;
+      --tertiary: #87d69b;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      --data-1: #63c7d6;
+      --data-2: #87d69b;
+      --data-3: #e8b954;
+      --data-4: #f08c70;
+      --data-context: #415861;
+
+      --font-headline: 'Noto Sans KR', 'Instrument Sans', sans-serif;
+      --font-body: 'Noto Sans KR', 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'Geist Mono', 'Noto Sans KR', monospace;
+
+      --rounded: 0.5rem;
+      --rounded-lg: 0.75rem;
+      --rounded-full: 9999px;
+
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-gradient: linear-gradient(180deg, #162226 0%, #111a1e 100%);
+      --heading-tracking: -0.025em;
+      --label-tracking: 0.06em;
+      --sage-tint: color-mix(in srgb, var(--tertiary) 13%, transparent);
+      --cyan-tint: color-mix(in srgb, var(--primary) 13%, transparent);
+
+      /* 2. Tool-specific semantic & optical tokens */
+      --positive: #87d69b;
+      --warning: #e8b954;
+      --focus: #63c7d6;
+      --amber-tint: color-mix(in srgb, var(--warning) 14%, transparent);
+      --error-tint: color-mix(in srgb, var(--error) 14%, transparent);
+      --amber-border: color-mix(in srgb, var(--warning) 40%, transparent);
+      --sage-border: color-mix(in srgb, var(--tertiary) 35%, transparent);
+      --cyan-border: color-mix(in srgb, var(--primary) 42%, transparent);
+      --error-border: color-mix(in srgb, var(--error) 42%, transparent);
+      --flicker-cyan: #63c7d6;
+      --flicker-amber: #f3c46b;
+      --flicker-white: #edf3f5;
+
+      /* 3. Type Scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+
+      /* 4. Spacing Scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+
+      /* 5. Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body { overflow-x: clip; margin: 0; padding: 0; }
+    header { position: static !important; }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1280px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: var(--space-md);
+      padding-bottom: var(--space-lg);
+      border-bottom: var(--hairline);
+    }
+    .header-copy {
+      max-width: 68ch;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .app-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 700;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.15;
+      color: var(--on-surface);
+    }
+    .app-lede {
+      margin: 0;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+      line-height: 1.55;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+
+    /* Panels & Surfaces */
+    .panel {
+      background: var(--panel-gradient);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .panel-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .panel-title {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .panel-subtitle {
+      margin: 0;
+      font-size: var(--body-size);
+      color: var(--on-surface-variant);
+    }
+    .well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+
+    /* Labels & Readouts */
+    .data-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0;
+      text-transform: none;
+    }
+    .mono-num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0;
+    }
+    .metric-value {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.2;
+    }
+    .metric-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+    .metric-delta.warn {
+      color: var(--warning);
+    }
+    .metric-delta.err {
+      color: var(--error);
+    }
+    .metric-delta.neutral {
+      color: var(--on-surface-variant);
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-size: var(--body-size);
+      font-weight: 600;
+      cursor: pointer;
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out),
+                  transform var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:active:not(:disabled) {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      color: var(--on-primary);
+    }
+    .btn-primary.playing {
+      background: var(--tertiary);
+      border-color: var(--tertiary);
+      color: var(--on-primary);
+    }
+    .btn-danger-arm {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+    .btn-sm {
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      font-size: var(--label-size);
+    }
+
+    /* Chips / Segmented Controls */
+    .seg-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .seg-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: var(--space-xs);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .seg-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .seg-btn.active {
+      background: var(--primary-container);
+      box-shadow: inset 0 0 0 1px var(--primary);
+      color: var(--on-primary-container);
+    }
+    .seg-btn-title {
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .seg-btn.active .seg-btn-title {
+      color: var(--on-primary-container);
+    }
+    .seg-btn-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .seg-btn.active .seg-btn-sub {
+      color: var(--primary);
+    }
+
+    .pill-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .pill-btn {
+      min-height: 40px;
+      padding: var(--space-xs) var(--space-md);
+      border-radius: var(--rounded);
+      background: var(--background);
+      border: var(--hairline);
+      color: var(--on-surface-variant);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .pill-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    .pill-btn.active {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+    }
+
+    /* Status chips */
+    .status-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border: 1px solid var(--sage-border);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+    }
+    .status-chip.warn {
+      background: var(--amber-tint);
+      color: var(--warning);
+      border-color: var(--amber-border);
+    }
+    .status-chip.cyan {
+      background: var(--cyan-tint);
+      color: var(--primary);
+      border-color: var(--cyan-border);
+    }
+    .status-chip.err {
+      background: var(--error-tint);
+      color: var(--error);
+      border-color: var(--error-border);
+    }
+
+    /* Transport & Telemetry */
+    .transport-bar {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: end;
+    }
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .metric-tile {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    /* Main Asymmetric Columns */
+    .studio-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .dual-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    /* Form Controls */
+    .control-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+    .control-row {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 92px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    input[type="range"] {
+      width: 100%;
+      height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+    input[type="number"],
+    select {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--background);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-variant-numeric: tabular-nums;
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    input[type="number"]:focus-visible,
+    select:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Canvas Containers */
+    .canvas-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .viz-canvas {
+      width: 100%;
+      display: block;
+      border-radius: var(--rounded);
+    }
+    .osc-canvas {
+      min-height: 240px;
+      height: 240px;
+    }
+    .spatial-canvas {
+      min-height: 230px;
+      height: 230px;
+    }
+    .clas-canvas {
+      min-height: 280px;
+      height: 280px;
+    }
+
+    /* Audiovisual GENUS Flicker Pad */
+    .flicker-stage {
+      min-height: 210px;
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background-color: var(--background);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      padding: var(--space-lg);
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .flicker-orb {
+      width: 112px;
+      height: 112px;
+      border-radius: var(--rounded-full);
+      border: 2px solid var(--outline);
+      background-color: var(--surface-container);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--font-label);
+      font-size: var(--body-size);
+      font-weight: 600;
+      color: var(--on-surface);
+      will-change: opacity, transform;
+    }
+    .flicker-stage.expanded {
+      min-height: 320px;
+    }
+
+    /* Inline Notices / Warnings */
+    .callout {
+      background: var(--background);
+      border-left: 3px solid var(--primary);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+    .callout.warn {
+      border-left-color: var(--warning);
+      background: var(--amber-tint);
+      color: var(--on-surface);
+    }
+    .callout.sage {
+      border-left-color: var(--tertiary);
+    }
+
+    /* Toggle Switch Row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      min-height: 44px;
+      padding: var(--space-xs) 0;
+    }
+    .toggle-btn {
+      min-width: 84px;
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+      border-radius: var(--rounded);
+      border: var(--hairline-strong);
+      background: var(--background);
+      color: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .toggle-btn.on {
+      background: var(--sage-tint);
+      color: var(--tertiary);
+      border-color: var(--sage-border);
+    }
+
+    /* Comparison Table */
+    .table-wrap {
+      overflow-x: auto;
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--label-size);
+      text-align: left;
+    }
+    th, td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: middle;
+    }
+    th {
+      font-family: var(--font-label);
+      font-weight: 600;
+      color: var(--on-surface-variant);
+      background: var(--surface-container-low);
+      white-space: nowrap;
+    }
+    tr:last-child td {
+      border-bottom: none;
+    }
+    tbody tr {
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    tbody tr:hover {
+      background: var(--surface-container);
+    }
+
+    /* Toast / Feedback line */
+    .feedback-msg {
+      min-height: 20px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+    }
+
+    /* Container Queries for internal card adaptation */
+    .panel-container { container-type: inline-size; }
+    @container (max-width: 460px) {
+      .control-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 920px) {
+      .studio-grid,
+      .dual-grid,
+      .transport-bar {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: 1fr;
+        padding: var(--space-md);
+      }
+      .app-header {
+        align-items: flex-start;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-copy">
+        <h1 class="app-title">차세대 뇌파 동조 오디오 신시사이저</h1>
+        <p class="app-lede">
+          모노럴 비트·1 kHz 기반 40 Hz 정밀 펄스 트레인·HRTF 3D 공간 회전 음향·시청각 GENUS 플리커 및 폐루프(CLAS) 서파 자극 시뮬레이터를 통합한 실시간 Web Audio 신경조절 프로토타입
+        </p>
+      </div>
+      <div class="header-actions">
+        <span id="persistence-status" class="feedback-msg" aria-live="polite"></span>
+        <button type="button" class="btn btn-sm" onclick="exportSessionConfig()">설정 내보내기 (JSON)</button>
+        <button type="button" id="reset-btn" class="btn btn-sm" onclick="handleResetDefaults(this)">기본값 복원</button>
+      </div>
+    </header>
+
+    <!-- Section 1: Master Transport, Ramping Timer & 5 Presets -->
+    <section class="panel panel-container" aria-label="마스터 제어 및 목적별 프리셋">
+      <div class="transport-bar">
+        <div class="field-group">
+          <span class="field-label">마스터 오디오 엔진</span>
+          <button type="button" id="master-play-btn" class="btn btn-primary" onclick="toggleAudioEngine()">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+            <span id="master-play-label">신시사이저 시작</span>
+          </button>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="slider-volume">
+            <span>마스터 출력 음량 (권장 안전 범위 32–55 dB SPL)</span>
+            <span id="readout-volume" class="mono-num">45% · ~46 dB SPL</span>
+          </label>
+          <input type="range" id="slider-volume" min="0" max="100" step="1" value="45" oninput="syncVolumeFromSlider(this.value)">
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="select-ramp-duration">
+            <span>주파수 램핑 타이머 (목표 2.5 Hz 수면 대역 하강)</span>
+            <span id="readout-ramp-timer" class="mono-num">대기 중</span>
+          </label>
+          <div style="display: flex; gap: var(--space-sm); align-items: end;">
+            <select id="select-ramp-duration" onchange="updateRampDuration(this.value)">
+              <option value="5">5분 램핑</option>
+              <option value="15" selected>15분 램핑</option>
+              <option value="30">30분 램핑</option>
+              <option value="60">60분 램핑</option>
+            </select>
+            <button type="button" id="ramp-toggle-btn" class="btn" onclick="toggleRampingTimer()">램핑 시작</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <span class="field-label">목적별 5대 뇌파 프리셋 (원클릭 전환)</span>
+        <div class="seg-grid" id="preset-grid">
+          <button type="button" class="seg-btn" data-preset="sleep" onclick="applyPreset('sleep')">
+            <span class="seg-btn-title">깊은 수면 (델타파)</span>
+            <span class="seg-btn-sub">2.5 Hz · 모노럴 + 핑크 노이즈</span>
+          </button>
+          <button type="button" class="seg-btn" data-preset="meditation" onclick="applyPreset('meditation')">
+            <span class="seg-btn-title">깊은 명상 (세타파)</span>
+            <span class="seg-btn-sub">6.5 Hz · 바이노럴 + 3D 공전</span>
+          </button>
+          <button type="button" class="seg-btn" data-preset="focus" onclick="applyPreset('focus')">
+            <span class="seg-btn-title">이완된 집중 (알파파)</span>
+            <span class="seg-btn-sub">10.5 Hz · 모노럴 + 8자 궤적</span>
+          </button>
+          <button type="button" class="seg-btn" data-preset="immersion" onclick="applyPreset('immersion')">
+            <span class="seg-btn-title">고도 몰입 (베타파)</span>
+            <span class="seg-btn-sub">16.0 Hz · 아이소크로닉 펄스</span>
+          </button>
+          <button type="button" class="seg-btn active" data-preset="gamma40" onclick="applyPreset('gamma40')">
+            <span class="seg-btn-title">고차원 인지 40 Hz (GENUS)</span>
+            <span class="seg-btn-sub">40.0 Hz · 1 kHz 정밀 펄스 트레인</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4 Live Telemetry Tiles -->
+      <div class="telemetry-grid">
+        <div class="metric-tile">
+          <span class="data-label">목표 동조 주파수 · 대역</span>
+          <span id="tile-freq" class="metric-value">40.0 Hz</span>
+          <span id="tile-band" class="metric-delta">감마파 (γ) · 인지/시냅스 가소성</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">활성 합성 엔진 · 반송파</span>
+          <span id="tile-engine" class="metric-value">1 kHz 펄스</span>
+          <span id="tile-carrier" class="metric-delta neutral">1000 Hz 반송파 · 클릭 트레인</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">피질 동기화 (ASSR) 예측</span>
+          <span id="tile-assr" class="metric-value">매우 강함</span>
+          <span id="tile-assr-detail" class="metric-delta">MGBv→청각피질(AC) 직접 공진</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">청취 환경 · 공간 모드</span>
+          <span id="tile-headphone" class="metric-value">스피커 가능</span>
+          <span id="tile-spatial" class="metric-delta neutral">HRTF 3D 공간: 원형 공전</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 2: Audio Synthesis Studio & Real-time Waveform Monitor -->
+    <section class="studio-grid">
+      <!-- Left: Synthesis Engine & Noise Layer -->
+      <div class="panel panel-container">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">음향 자극 합성 엔진 & 마스킹 믹서</h2>
+            <p class="panel-subtitle">작용 부위(뇌간 SOC vs 일차 청각 피질)와 자극 파형을 클릭 잡음 없이 실시간 전환합니다.</p>
+          </div>
+          <span id="engine-badge" class="status-chip cyan">1 kHz 40 Hz 펄스</span>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">음향 합성 방식 선택</span>
+          <div class="seg-grid" id="engine-grid">
+            <button type="button" class="seg-btn" data-engine="monaural" onclick="setEngineMode('monaural')">
+              <span class="seg-btn-title">모노럴 비트</span>
+              <span class="seg-btn-sub">외부 간섭 합성 · 스피커 지원</span>
+            </button>
+            <button type="button" class="seg-btn" data-engine="binaural" onclick="setEngineMode('binaural')">
+              <span class="seg-btn-title">바이노럴 비트</span>
+              <span class="seg-btn-sub">좌/우 채널 분리 · 헤드폰 필수</span>
+            </button>
+            <button type="button" class="seg-btn" data-engine="isochronic" onclick="setEngineMode('isochronic')">
+              <span class="seg-btn-title">아이소크로닉 톤</span>
+              <span class="seg-btn-sub">LFO 진폭 변조 · 강한 피질 반응</span>
+            </button>
+            <button type="button" class="seg-btn active" data-engine="pulse40" onclick="setEngineMode('pulse40')">
+              <span class="seg-btn-title">1 kHz 40 Hz 펄스 트레인</span>
+              <span class="seg-btn-sub">감마 공진 임상 표준 사양</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-stack">
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-beat">
+                <span>목표 맥동 / 자극 주파수 (Hz)</span>
+                <span class="mono-num">0.5–45.0 Hz</span>
+              </label>
+              <input type="range" id="slider-beat" min="0.5" max="45" step="0.5" value="40" oninput="syncBeatFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-beat">Hz</label>
+              <input type="number" id="num-beat" min="0.5" max="45" step="0.5" value="40" oninput="syncBeatFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-carrier">
+                <span>반송파 기본 주파수 (Carrier Hz)</span>
+                <span class="mono-num">100–1000 Hz</span>
+              </label>
+              <input type="range" id="slider-carrier" min="100" max="1000" step="10" value="1000" oninput="syncCarrierFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-carrier">Hz</label>
+              <input type="number" id="num-carrier" min="100" max="1000" step="10" value="1000" oninput="syncCarrierFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-duty">
+                <span>펄스 듀티 사이클 / 엔벨로프 선명도</span>
+                <span class="mono-num">15%–85%</span>
+              </label>
+              <input type="range" id="slider-duty" min="15" max="85" step="5" value="35" oninput="syncDutyFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-duty">%</label>
+              <input type="number" id="num-duty" min="15" max="85" step="5" value="35" oninput="syncDutyFromNumber(this.value)">
+            </div>
+          </div>
+
+          <!-- Pulse 40 sub-option: 1 kHz Tone Pulse vs Broadband Click Train -->
+          <div id="pulse40-options" class="well" style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <div class="field-group">
+              <span class="field-label">1 kHz 40 Hz 펄스 하모닉스 프로파일</span>
+              <span class="data-label">순음 펄스(1 kHz 순수 사인파) 또는 하모닉스가 풍부한 클릭 트레인 선택</span>
+            </div>
+            <div class="pill-row">
+              <button type="button" class="pill-btn active" data-pulse-type="pure1k" onclick="setPulseProfile('pure1k')">1 kHz 순음 펄스</button>
+              <button type="button" class="pill-btn" data-pulse-type="click" onclick="setPulseProfile('click')">광대역 클릭 트레인</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Independent Noise Masking Mixer -->
+        <div class="well control-stack">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="field-label" style="color: var(--on-surface);">독립 노이즈 마스킹 레이어 (청각 피로 완화 & 서파 보조)</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn" data-noise="off" onclick="setNoiseType('off')">꺼짐</button>
+              <button type="button" class="pill-btn active" data-noise="pink" onclick="setNoiseType('pink')">핑크 노이즈 (1/f)</button>
+              <button type="button" class="pill-btn" data-noise="white" onclick="setNoiseType('white')">백색 노이즈</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-noise">
+                <span>노이즈 마스킹 혼합 비율</span>
+                <span class="mono-num">0%–100%</span>
+              </label>
+              <input type="range" id="slider-noise" min="0" max="100" step="1" value="22" oninput="syncNoiseFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-noise">%</label>
+              <input type="number" id="num-noise" min="0" max="100" step="1" value="22" oninput="syncNoiseFromNumber(this.value)">
+            </div>
+          </div>
+          <p id="noise-note" class="data-label" style="margin: 0;">
+            Paul Kellet 알고리즘으로 생성된 1/f 핑크 노이즈는 고주파 순음의 자극감을 중화하고 서파 활성(SWA) 및 수면 질(81.9%) 유지에 유리합니다.
+          </p>
+        </div>
+
+        <div id="engine-caution" class="callout sage">
+          1 kHz 반송파 기반 40 Hz 펄스 트레인은 시상 내측슬상체(MGBv)에서 청각 피질(AC)로 이어지는 경로를 통해 감마 공진과 정상 상태 반응(ASSR)을 극대화합니다.
+        </div>
+      </div>
+
+      <!-- Right: Real-time Oscilloscope & Spectrum Analyzer -->
+      <div class="panel panel-container">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">실시간 오실로스코프 & 스펙트럼</h2>
+            <p class="panel-subtitle" id="viz-mode-caption">신시사이저 출력 파형과 좌·우 채널 위상 차이를 실시간 관측합니다.</p>
+          </div>
+          <span id="viz-source-badge" class="status-chip">수식 파형 미리보기</span>
+        </div>
+
+        <div class="pill-row">
+          <button type="button" class="pill-btn active" data-viz="wave" onclick="setVizMode('wave')">시간 영역 파형</button>
+          <button type="button" class="pill-btn" data-viz="fft" onclick="setVizMode('fft')">FFT 주파수 스펙트럼</button>
+          <button type="button" class="pill-btn" data-viz="stereo" onclick="setVizMode('stereo')">좌/우 채널 분리 비교</button>
+        </div>
+
+        <div class="canvas-well">
+          <canvas id="osc-canvas" class="viz-canvas osc-canvas" aria-label="실시간 오실로스코프 및 FFT 스펙트럼 그래프"></canvas>
+        </div>
+
+        <div class="well">
+          <span class="data-label">현재 합성 수식 및 음향 물리 모델</span>
+          <p id="equation-readout" class="mono-num" style="margin: var(--space-xs) 0 0 0; font-size: var(--body-size); color: var(--primary);">
+            y(t) = A · rect_pulse(40.0 Hz, duty 35%) · sin(2π · 1000 Hz · t)
+          </p>
+          <p id="mechanism-readout" class="data-label" style="margin: var(--space-xs) 0 0 0;">
+            신경생리 기전: 말초 청각 기관 → MGBv → 일차 청각 피질(AC) GABA성 개재뉴런 직접 동기화
+          </p>
+        </div>
+
+        <div class="callout">
+          <strong>안전 및 청취 유의사항:</strong> 청각 과민증이 있거나 뇌전증(간질) 병력이 있는 경우 고강도 구형파 펄스(아이소크로닉 톤) 사용에 주의하세요. 음파 동조는 뇌 상태 진입을 돕는 보조적 환경 트리거입니다.
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: 3D Dynamic Spatial Audio & Audiovisual GENUS Flicker -->
+    <section class="dual-grid">
+      <!-- Left: 3D Dynamic Spatial Audio (HRTF) -->
+      <div class="panel panel-container">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">3D 동적 공간 회전 음향 (HRTF)</h2>
+            <p class="panel-subtitle">양이 시간차(ITD)와 음압차(ILD)를 동적 이동시켜 단조로움을 줄이고 피질 주의력을 활성화합니다.</p>
+          </div>
+          <span id="spatial-badge" class="status-chip cyan">원형 공전</span>
+        </div>
+
+        <div class="field-group">
+          <span class="field-label">공간 음원 궤적 패턴</span>
+          <div class="pill-row">
+            <button type="button" class="pill-btn" data-spatial="static" onclick="setSpatialMode('static')">고정 (Static)</button>
+            <button type="button" class="pill-btn active" data-spatial="orbit" onclick="setSpatialMode('orbit')">원형 공전 (Orbit)</button>
+            <button type="button" class="pill-btn" data-spatial="figure8" onclick="setSpatialMode('figure8')">8자 궤적 (Figure-8)</button>
+            <button type="button" class="pill-btn" data-spatial="pan" onclick="setSpatialMode('pan')">사인/코사인 패닝 (C2)</button>
+            <button type="button" class="pill-btn" data-spatial="alternate" onclick="setSpatialMode('alternate')">좌우 교대 펄스 (C3)</button>
+          </div>
+        </div>
+
+        <div class="canvas-well">
+          <canvas id="spatial-canvas" class="viz-canvas spatial-canvas" aria-label="3D 공간 음원 방위각 및 ITD 레이더"></canvas>
+        </div>
+
+        <div class="control-stack">
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-orbit-speed">
+                <span>공간 이동 속도 (Hz)</span>
+                <span class="mono-num">0.05–2.00 Hz</span>
+              </label>
+              <input type="range" id="slider-orbit-speed" min="0.05" max="2.0" step="0.05" value="0.25" oninput="syncOrbitSpeedFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-orbit-speed">Hz</label>
+              <input type="number" id="num-orbit-speed" min="0.05" max="2.0" step="0.05" value="0.25" oninput="syncOrbitSpeedFromNumber(this.value)">
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-orbit-radius">
+                <span>가상 음원 반경 (m) & 고도</span>
+                <span class="mono-num">0.5–3.0 m</span>
+              </label>
+              <input type="range" id="slider-orbit-radius" min="0.5" max="3.0" step="0.1" value="1.4" oninput="syncOrbitRadiusFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-orbit-radius">m</label>
+              <input type="number" id="num-orbit-radius" min="0.5" max="3.0" step="0.1" value="1.4" oninput="syncOrbitRadiusFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div id="spatial-telemetry" class="well" style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-sm);">
+          <div>
+            <span class="data-label">방위각 θ</span>
+            <div id="readout-azimuth" class="mono-num" style="font-weight: 600;">0°</div>
+          </div>
+          <div>
+            <span class="data-label">추정 ITD</span>
+            <div id="readout-itd" class="mono-num" style="font-weight: 600;">0 μs</div>
+          </div>
+          <div>
+            <span class="data-label">L / R 에너지</span>
+            <div id="readout-ild" class="mono-num" style="font-weight: 600;">50% / 50%</div>
+          </div>
+        </div>
+
+        <p id="spatial-note" class="data-label" style="margin: 0;">
+          2024년 공간 음향 연구에 따르면 측면 이동 속성(C2 패닝, C3 교대 비프)은 단순 주파수 차이를 넘어 대뇌 피질의 공간 주의력 및 자율신경계 이완 반응을 유의하게 좌우합니다.
+        </p>
+      </div>
+
+      <!-- Right: Audiovisual 40Hz GENUS Flicker -->
+      <div class="panel panel-container">
+        <div class="panel-header">
+          <div>
+            <h2 class="panel-title">시청각 다감각 동조 (GENUS 40 Hz)</h2>
+            <p class="panel-subtitle">시각(V1)과 청각(AC) 감각 입력(전체 구심성 신호의 ~85%)을 동시 동기화합니다.</p>
+          </div>
+          <span id="flicker-status-chip" class="status-chip warn">안전 대기 중 (OFF)</span>
+        </div>
+
+        <div class="callout warn">
+          <strong>광과민성 안전 안내:</strong> 시각 플리커는 사용자 클릭 전까지 자동 점멸하지 않습니다. 광과민성 발작, 편두통 또는 시각 피로가 있는 경우 활성화하지 마십시오.
+        </div>
+
+        <div id="flicker-stage" class="flicker-stage">
+          <div id="flicker-orb" class="flicker-orb" aria-hidden="true">40 Hz</div>
+          <div id="flicker-caption" class="data-label">시각 자극 대기 중 · 아래 버튼으로 안전하게 시작</div>
+        </div>
+
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: center;">
+          <button type="button" id="flicker-toggle-btn" class="btn btn-primary" onclick="toggleVisualFlicker()">시각 플리커 활성화</button>
+          <button type="button" id="flicker-expand-btn" class="btn" onclick="toggleFlickerExpand()">패드 크기 확장</button>
+        </div>
+
+        <div class="control-stack">
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="field-label">플리커 주파수 기준</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn active" data-flicker-sync="lock40" onclick="setFlickerSync('lock40')">40.0 Hz GENUS 고정</button>
+              <button type="button" class="pill-btn" data-flicker-sync="follow" onclick="setFlickerSync('follow')">신시사이저 주파수 연동</button>
+            </div>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-sm);">
+            <span class="field-label">광학 파형 및 색상 톤</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn active" data-flicker-wave="sine" onclick="setFlickerWave('sine')">부드러운 사인파</button>
+              <button type="button" class="pill-btn" data-flicker-wave="strobe" onclick="setFlickerWave('strobe')">정밀 구형파 스트로브</button>
+              <button type="button" class="pill-btn active" data-flicker-color="cyan" onclick="setFlickerColor('cyan')">시안</button>
+              <button type="button" class="pill-btn" data-flicker-color="amber" onclick="setFlickerColor('amber')">호박색</button>
+              <button type="button" class="pill-btn" data-flicker-color="white" onclick="setFlickerColor('white')">순백색</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-flicker-intensity">
+                <span>광학 휘도 대비 (안전 권장 25%–60%)</span>
+                <span class="mono-num">10%–85%</span>
+              </label>
+              <input type="range" id="slider-flicker-intensity" min="10" max="85" step="5" value="40" oninput="syncFlickerIntensityFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-flicker-intensity">%</label>
+              <input type="number" id="num-flicker-intensity" min="10" max="85" step="5" value="40" oninput="syncFlickerIntensityFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="well">
+          <span class="data-label">전임상·임상 다감각 신경생리 연쇄 반응 (GENUS)</span>
+          <p class="data-label" style="margin: var(--space-xs) 0 0 0; color: var(--on-surface-variant);">
+            V1·청각피질 동시 위상 고정 → 고속 발화 파발부민 양성(FS-PV+) 개재뉴런 동기화 → 해마(CA1)·전전두엽(mPFC)·DMN 전파 → 시냅스 가소성(LTP) 촉진 및 아쿠아포린-4(AQP4) 기반 글림프계(Glymphatic) 노폐물 제거 보조
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 4: Closed-Loop Auditory Stimulation (CLAS) Simulator -->
+    <section class="panel panel-container" aria-label="폐루프 청각 자극(CLAS) 서파 시뮬레이터">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">폐루프(Closed-Loop CLAS) 서파 자극 시뮬레이터</h2>
+          <p class="panel-subtitle">
+            N3 서파 수면(Fpz-M2, 0.25–4 Hz)의 상승 위상(Up-phase, ~45°)을 실시간 포착하여 50 ms 핑크 노이즈 펄스를 주입하는 피드백 제어 모델
+          </p>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm);">
+          <button type="button" id="clas-run-btn" class="btn btn-primary playing" onclick="toggleClasSim()">CLAS 시뮬레이터 일시정지</button>
+          <button type="button" id="clas-audio-btn" class="btn" onclick="toggleClasAudio()">50 ms 핑크 펄스 소리: 꺼짐</button>
+        </div>
+      </div>
+
+      <!-- CLAS Controls -->
+      <div class="dual-grid" style="gap: var(--space-md);">
+        <div class="well control-stack">
+          <div class="field-group">
+            <span class="field-label">위상 타겟팅 전략 (Phase Targeting)</span>
+            <div class="pill-row">
+              <button type="button" class="pill-btn active" data-clas-phase="up" onclick="setClasPhase('up')">Up-phase (+45° 상승)</button>
+              <button type="button" class="pill-btn" data-clas-phase="down" onclick="setClasPhase('down')">Down-phase (역위상 억제)</button>
+              <button type="button" class="pill-btn" data-clas-phase="sham" onclick="setClasPhase('sham')">Sham (무자극 대조)</button>
+            </div>
+          </div>
+
+          <div class="control-row">
+            <div class="field-group">
+              <label class="field-label" for="slider-clas-arousal">
+                <span>모의 α/β 각성 간섭 수준 (미세 각성 테스트)</span>
+                <span class="mono-num">0%–100%</span>
+              </label>
+              <input type="range" id="slider-clas-arousal" min="0" max="100" step="5" value="18" oninput="syncClasArousalFromSlider(this.value)">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="num-clas-arousal">%</label>
+              <input type="number" id="num-clas-arousal" min="0" max="100" step="5" value="18" oninput="syncClasArousalFromNumber(this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="well control-stack">
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight: 600; font-size: var(--body-size);">미세 각성 방지 오토 볼륨 (32–55 dB SPL)</div>
+              <div class="data-label">α(8–12 Hz)/β(15–30 Hz) 전력 상승 시 음압을 안전 범위로 자동 감쇠</div>
+            </div>
+            <button type="button" id="clas-autovol-btn" class="toggle-btn on" onclick="toggleClasAutoVol()">활성</button>
+          </div>
+
+          <div class="toggle-row">
+            <div>
+              <div style="font-weight: 600; font-size: var(--body-size);">해마 SWR·방추파(Spindle) 불응기 게이트 (1.2 s)</div>
+              <div class="data-label">자극 직후 해마 리플 및 시상 방추파 일시 억제(Suppression) 완화 제어</div>
+            </div>
+            <button type="button" id="clas-refractory-btn" class="toggle-btn on" onclick="toggleClasRefractory()">활성</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live EEG Canvas -->
+      <div class="canvas-well">
+        <canvas id="clas-canvas" class="viz-canvas clas-canvas" aria-label="실시간 CLAS 서파 진동, 방추파, 해마 리플 및 50 ms 핑크 노이즈 트리거 파형"></canvas>
+      </div>
+
+      <!-- CLAS Telemetry Cards -->
+      <div class="telemetry-grid">
+        <div class="metric-tile">
+          <span class="data-label">서파(SO) 진폭 변조</span>
+          <span id="clas-so-amp" class="metric-value">+28%</span>
+          <span id="clas-so-note" class="metric-delta">Up-state 동기 탈분극 증폭</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">SO–방추파(Spindle) 결합도</span>
+          <span id="clas-spindle-coupling" class="metric-value">0.84</span>
+          <span id="clas-spindle-note" class="metric-delta">불응기 게이트로 억제 최소화</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">제어 음압 (dB SPL)</span>
+          <span id="clas-spl" class="metric-value">46 dB</span>
+          <span id="clas-spl-note" class="metric-delta">안전 수면 범위 (32–55 dB)</span>
+        </div>
+        <div class="metric-tile">
+          <span class="data-label">누적 50 ms 펄스 / 각성 차단</span>
+          <span id="clas-counts" class="metric-value">0 / 0</span>
+          <span id="clas-counts-note" class="metric-delta neutral">실시간 Fpz-M2 탐지 대기</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 5: Reference Matrix & Scientific Grounding -->
+    <section class="panel" aria-label="신경생리학적 자극 기법 비교 및 학술 근거">
+      <div class="panel-header">
+        <div>
+          <h2 class="panel-title">청각·시각 신경조절 모달리티 비교 매트릭스</h2>
+          <p class="panel-subtitle">각 행의 '적용' 버튼을 누르면 해당 자극 모드가 상단 신시사이저에 즉시 로드됩니다.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>자극 유형</th>
+              <th>신호 생성 및 변조 방식</th>
+              <th>신경생리학적 작용 부위</th>
+              <th>피질 동기화(ASSR)</th>
+              <th>헤드폰 필요</th>
+              <th>주요 지표 및 임상/수면 특성</th>
+              <th>전환</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>핑크 노이즈 (Pink Noise)</strong></td>
+              <td class="mono-num">1/f 스펙트럼 밀도 (저주파 집중)</td>
+              <td>하부 청각 경로 및 대뇌 피질 전반</td>
+              <td><span class="status-chip">서파 유도</span></td>
+              <td>불필요</td>
+              <td>수면 질 향상(81.9%), 서파 활성(SWA) 증대</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('pink')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>백색 노이즈 (White Noise)</strong></td>
+              <td class="mono-num">전 대역 균일 에너지 분배</td>
+              <td>청각 피질 (외부 소음 차폐)</td>
+              <td><span class="status-chip warn">미비</span></td>
+              <td>불필요</td>
+              <td>소음 마스킹 위주 (수면 개선율 33%)</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('white')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>바이노럴 비트 (Binaural)</strong></td>
+              <td class="mono-num">양이 주파수 차이 (가상 맥동)</td>
+              <td>뇌간 상올리브 복합체 (SOC)</td>
+              <td><span class="status-chip warn">약함 (중추 연산)</span></td>
+              <td>필수 (양이 분리)</td>
+              <td>스트레스 감소, 3D 공간 이동 시 이완 극대화</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('binaural')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>모노럴 비트 (Monaural)</strong></td>
+              <td class="mono-num">물리적 음향 진폭 간섭 합성</td>
+              <td>말초 청각 기관 및 일차 청각 피질</td>
+              <td><span class="status-chip">중간~강함</span></td>
+              <td>불필요</td>
+              <td>뇌간 연산 없이 일차 청각 피질 직접 동기화</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('monaural')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>아이소크로닉 톤 (Isochronic)</strong></td>
+              <td class="mono-num">단일 톤 구형파 On-Off 펄스</td>
+              <td>시상–피질 청각 경로</td>
+              <td><span class="status-chip cyan">매우 강함</span></td>
+              <td>불필요</td>
+              <td>강한 유발 전위, 수면 중 각성 유발 주의</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('isochronic')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>1 kHz 40 Hz 펄스 트레인</strong></td>
+              <td class="mono-num">1 kHz 반송파 40 Hz 정밀 펄스</td>
+              <td>MGBv → 청각 피질(AC)·TRN·해마(CA1)</td>
+              <td><span class="status-chip cyan">최대 공진</span></td>
+              <td>불필요</td>
+              <td>인지·기억력·신경보호(GENUS) 표준 자극</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('pulse40')">적용</button></td>
+            </tr>
+            <tr>
+              <td><strong>위상 결합 CLAS</strong></td>
+              <td class="mono-num">SO Up-phase (~45°) 50 ms 핑크 펄스</td>
+              <td>피질 서파–시상 방추파–해마 SWR 회로</td>
+              <td><span class="status-chip">N3 서파 증폭</span></td>
+              <td>선택(스피커/이어버드)</td>
+              <td>서파 비율 및 서술적 기억 강화 (32–55 dB SPL)</td>
+              <td><button type="button" class="btn btn-sm" onclick="applyTableRow('clas')">시뮬레이터</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <p class="data-label" style="margin: 0; line-height: 1.6;">
+        학술 근거 출처: 청각 정상 상태 반응(ASSR) 및 MGBv–TRN–AC 시상피질 회로 연구, 2024년 공간 이동 바이노럴 비트 신경생리 연구(C0–C3 패닝/교대 비프), 40 Hz GENUS 시청각 다감각 신경보호 및 글림프계(AQP4) 연구, 그리고 Ngo 등 및 후속 폐루프 청각 자극(CLAS)의 서파-방추파-해마 리플(SWR) 미세 회로 동학 보고서를 바탕으로 구성되었습니다.
+      </p>
+    </section>
+  </main>
+
+  <api-shim></api-shim>
+  <script>
+    (function () {
+      'use strict';
+
+      // ============================================================
+      // 1. Central Application State & Defaults
+      // ============================================================
+      const DEFAULT_STATE = {
+        preset: 'gamma40',
+        engineMode: 'pulse40',      // 'monaural' | 'binaural' | 'isochronic' | 'pulse40'
+        beatFreq: 40.0,             // 0.5 - 45 Hz
+        carrierFreq: 1000,          // 100 - 1000 Hz
+        dutyCycle: 35,              // 15 - 85 %
+        pulseProfile: 'pure1k',     // 'pure1k' | 'click'
+        noiseType: 'pink',          // 'off' | 'pink' | 'white'
+        noiseMix: 22,               // 0 - 100 %
+        volume: 45,                 // 0 - 100 %
+        rampDurationMin: 15,
+        vizMode: 'wave',            // 'wave' | 'fft' | 'stereo'
+        spatialMode: 'orbit',       // 'static' | 'orbit' | 'figure8' | 'pan' | 'alternate'
+        orbitSpeed: 0.25,           // 0.05 - 2.0 Hz
+        orbitRadius: 1.4,           // 0.5 - 3.0 m
+        flickerSync: 'lock40',      // 'lock40' | 'follow'
+        flickerWave: 'sine',        // 'sine' | 'strobe'
+        flickerColor: 'cyan',       // 'cyan' | 'amber' | 'white'
+        flickerIntensity: 40,       // 10 - 85 %
+        clasPhase: 'up',            // 'up' | 'down' | 'sham'
+        clasArousal: 18,            // 0 - 100 %
+        clasAutoVol: true,
+        clasRefractory: true
+      };
+
+      let appState = Object.assign({}, DEFAULT_STATE);
+
+      // Runtime (non-persisted) state
+      let isPlaying = false;
+      let isRamping = false;
+      let rampStartTime = 0;
+      let rampStartFreq = 40.0;
+      let isFlickerActive = false;
+      let isFlickerExpanded = false;
+      let isClasRunning = true;
+      let isClasAudioEnabled = false;
+      let animFrameId = 0;
+      let lastFrameTime = performance.now();
+      let saveTimer = null;
+
+      // Web Audio Nodes
+      let audioCtx = null;
+      let masterGain = null;
+      let compressor = null;
+      let analyserMain = null;
+      let analyserL = null;
+      let analyserR = null;
+      let splitter = null;
+      let toneBus = null;
+      let panner3D = null;
+      let stereoPanL = null;
+      let stereoPanR = null;
+      let oscA = null;
+      let oscB = null;
+      let isoGain = null;
+      let lfoOsc = null;
+      let lfoDepthGain = null;
+      let noiseSource = null;
+      let noiseGain = null;
+      let pinkBuffer = null;
+      let whiteBuffer = null;
+      let oscWaveArray = null;
+      let oscFftArray = null;
+      let oscLeftArray = null;
+      let oscRightArray = null;
+
+      // Spatial & Optical Phase
+      let spatialPhase = 0;
+      let currentAzimuthDeg = 0;
+      let currentItdUs = 0;
+      let currentLeftPct = 50;
+      let currentRightPct = 50;
+      let flickerPhase = 0;
+
+      // CLAS Simulation Buffers & Metrics
+      const CLAS_HISTORY = 240;
+      let clasPhaseRad = 0;
+      let clasSoHistory = [];
+      let clasSpindleHistory = [];
+      let clasTriggerMarks = [];
+      let clasTriggersCount = 0;
+      let clasAttenuatedCount = 0;
+      let clasLastTriggerTime = -10;
+      let clasSuppressTimer = 0;
+      let clasCurrentSpl = 46;
+      let clasLastTriggerFiredPhase = false;
+      let clasSimTime = 0;
+
+      for (let i = 0; i < CLAS_HISTORY; i++) {
+        const p = (i / CLAS_HISTORY) * Math.PI * 4;
+        clasSoHistory.push(Math.sin(p) * 32);
+        clasSpindleHistory.push(0);
+        clasTriggerMarks.push(null);
+      }
+
+      // Theme token cache for canvas rendering (no inline hex in body!)
+      function getThemeColors() {
+        const cs = getComputedStyle(document.documentElement);
+        return {
+          bg: cs.getPropertyValue('--background').trim(),
+          surface: cs.getPropertyValue('--surface-container').trim(),
+          surfaceHigh: cs.getPropertyValue('--surface-container-high').trim(),
+          outline: cs.getPropertyValue('--outline').trim(),
+          outlineVariant: cs.getPropertyValue('--outline-variant').trim(),
+          text: cs.getPropertyValue('--on-surface').trim(),
+          textMuted: cs.getPropertyValue('--on-surface-variant').trim(),
+          primary: cs.getPropertyValue('--primary').trim(),
+          tertiary: cs.getPropertyValue('--tertiary').trim(),
+          warning: cs.getPropertyValue('--warning').trim(),
+          error: cs.getPropertyValue('--error').trim(),
+          data4: cs.getPropertyValue('--data-4').trim(),
+          context: cs.getPropertyValue('--data-context').trim(),
+          flickerCyan: cs.getPropertyValue('--flicker-cyan').trim(),
+          flickerAmber: cs.getPropertyValue('--flicker-amber').trim(),
+          flickerWhite: cs.getPropertyValue('--flicker-white').trim(),
+          fontLabel: cs.getPropertyValue('--font-label').trim()
+        };
+      }
+
+      // ============================================================
+      // 2. Presets & Domain Metadata
+      // ============================================================
+      const PRESETS = {
+        sleep: {
+          label: `깊은 수면 (델타파)`,
+          engineMode: 'monaural',
+          beatFreq: 2.5,
+          carrierFreq: 180,
+          dutyCycle: 50,
+          noiseType: 'pink',
+          noiseMix: 38,
+          spatialMode: 'static'
+        },
+        meditation: {
+          label: `깊은 명상 (세타파)`,
+          engineMode: 'binaural',
+          beatFreq: 6.5,
+          carrierFreq: 240,
+          dutyCycle: 50,
+          noiseType: 'pink',
+          noiseMix: 25,
+          spatialMode: 'orbit'
+        },
+        focus: {
+          label: `이완된 집중 (알파파)`,
+          engineMode: 'monaural',
+          beatFreq: 10.5,
+          carrierFreq: 320,
+          dutyCycle: 45,
+          noiseType: 'pink',
+          noiseMix: 18,
+          spatialMode: 'figure8'
+        },
+        immersion: {
+          label: `고도 몰입 (베타파)`,
+          engineMode: 'isochronic',
+          beatFreq: 16.0,
+          carrierFreq: 420,
+          dutyCycle: 40,
+          noiseType: 'off',
+          noiseMix: 10,
+          spatialMode: 'pan'
+        },
+        gamma40: {
+          label: `고차원 인지 40 Hz (GENUS)`,
+          engineMode: 'pulse40',
+          beatFreq: 40.0,
+          carrierFreq: 1000,
+          dutyCycle: 35,
+          pulseProfile: 'pure1k',
+          noiseType: 'pink',
+          noiseMix: 22,
+          spatialMode: 'orbit'
+        }
+      };
+
+      const ENGINE_META = {
+        monaural: {
+          badge: `모노럴 비트`,
+          tileName: `모노럴 비트`,
+          assr: `중간~강함`,
+          assrDetail: `말초 음향 맥동 → 일차 청각 피질(AC) 직접 유도`,
+          headphone: `스피커 가능`,
+          caution: `모노럴 비트는 두 순음이 외부에서 먼저 물리적으로 결합되어 양 귀에 동일 전달되므로 헤드폰 없이도 피질 정상 상태 반응(ASSR)을 유도합니다.`,
+          mechanism: `말초 청각 기관 → 일차 청각 피질(AC) 직접 진폭 변조 동기화`
+        },
+        binaural: {
+          badge: `바이노럴 비트`,
+          tileName: `바이노럴 비트`,
+          assr: `약함 (중추 연산)`,
+          assrDetail: `뇌간 상올리브 복합체(SOC) 위상차 연산 의존`,
+          headphone: `헤드폰 필수`,
+          caution: `바이노럴 비트는 좌·우 귀에 분리된 순음을 제시해야 하므로 스테레오 이어폰/헤드폰 착용이 필수적입니다. 반송파 1000 Hz 미만(권장 200–450 Hz)에서 위상차 인식이 뚜렷합니다.`,
+          mechanism: `뇌간 상올리브 복합체(SOC) 양이 위상차 연산 기반 제3의 맥동 인지`
+        },
+        isochronic: {
+          badge: `아이소크로닉 톤`,
+          tileName: `아이소크로닉`,
+          assr: `매우 강함`,
+          assrDetail: `시상–피질 청각 경로 강한 유발 전위 생성`,
+          headphone: `스피커 가능`,
+          caution: `아이소크로닉 톤은 뚜렷한 On/Off 펄스로 강력한 피질 동조를 유도하지만 급격한 진폭 변화로 수면 중 각성 위험이 있으므로 청각 과민증·뇌전증 병력 시 주의하세요.`,
+          mechanism: `시상–피질 청각 경로에 강렬한 펄스형 유발 전위(Evoked Potential) 생성`
+        },
+        pulse40: {
+          badge: `1 kHz 40 Hz 펄스`,
+          tileName: `1 kHz 펄스`,
+          assr: `최대 공진`,
+          assrDetail: `MGBv → 청각피질(AC) GABA성 개재뉴런 직접 공진`,
+          headphone: `스피커 가능`,
+          caution: `1 kHz 반송파 기반 40 Hz 펄스 트레인은 감마파(40 Hz) 청각·다감각 치료 임상에서 검증된 표준 사양으로, 시청각 GENUS 플리커와 결합 시 해마·전전두엽 동기화를 극대화합니다.`,
+          mechanism: `내측슬상체 복측부(MGBv) → 청각피질(AC) 과립층 GABA 뉴런·TRN 감마 공진`
+        }
+      };
+
+      const SPATIAL_META = {
+        static: `고정 (Static)`,
+        orbit: `원형 공전`,
+        figure8: `8자 궤적`,
+        pan: `C2 패닝 법칙`,
+        alternate: `C3 교대 펄스`
+      };
+
+      function describeBand(freq) {
+        if (freq < 4) return { band: `델타파 (δ)`, desc: `깊은 서파 수면 · 회복` };
+        if (freq < 8) return { band: `세타파 (θ)`, desc: `깊은 명상 · 창의적 이완` };
+        if (freq < 13) return { band: `알파파 (α)`, desc: `이완된 각성 · 안정 집중` };
+        if (freq < 30) return { band: `베타파 (β)`, desc: `고도 몰입 · 인지 처리` };
+        return { band: `감마파 (γ)`, desc: `고차원 인지 · 시냅스 가소성` };
+      }
+
+      // ============================================================
+      // 3. Web Audio API Synthesizer Engine
+      // ============================================================
+      function createNoiseBuffers(ctx) {
+        const length = ctx.sampleRate * 4;
+        const pink = ctx.createBuffer(2, length, ctx.sampleRate);
+        const white = ctx.createBuffer(2, length, ctx.sampleRate);
+
+        for (let ch = 0; ch < 2; ch++) {
+          const pData = pink.getChannelData(ch);
+          const wData = white.getChannelData(ch);
+          // Paul Kellet's refined pink noise filter
+          let b0 = 0, b1 = 0, b2 = 0, b3 = 0, b4 = 0, b5 = 0, b6 = 0;
+          for (let i = 0; i < length; i++) {
+            const w = Math.random() * 2 - 1;
+            wData[i] = w * 0.25;
+            b0 = 0.99886 * b0 + w * 0.0555179;
+            b1 = 0.99332 * b1 + w * 0.0750759;
+            b2 = 0.96900 * b2 + w * 0.1538520;
+            b3 = 0.86650 * b3 + w * 0.3104856;
+            b4 = 0.55000 * b4 + w * 0.5329522;
+            b5 = -0.7616 * b5 - w * 0.0168980;
+            const out = b0 + b1 + b2 + b3 + b4 + b5 + b6 + w * 0.5362;
+            b6 = w * 0.115926;
+            pData[i] = out * 0.055;
+          }
+        }
+        pinkBuffer = pink;
+        whiteBuffer = white;
+      }
+
+      function buildPulsePeriodicWave(ctx, dutyRatio) {
+        // Fourier series for smooth bandwidth-limited pulse wave (prevents aliasing clicks)
+        const harmonics = 24;
+        const real = new Float32Array(harmonics + 1);
+        const imag = new Float32Array(harmonics + 1);
+        real[0] = 0;
+        imag[0] = 0;
+        const d = Math.max(0.15, Math.min(0.85, dutyRatio));
+        for (let n = 1; n <= harmonics; n++) {
+          // Taper high harmonics gently for clean rounded pulse edges
+          const window = Math.cos((n / (harmonics + 1)) * (Math.PI / 2));
+          real[n] = (2 / (n * Math.PI)) * Math.sin(n * Math.PI * d) * window;
+          imag[n] = 0;
+        }
+        return ctx.createPeriodicWave(real, imag, { disableNormalization: false });
+      }
+
+      function initAudioGraph() {
+        if (audioCtx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) {
+          showFeedback(`이 브라우저는 Web Audio API를 지원하지 않습니다.`);
+          return;
+        }
+        audioCtx = new AudioCtx();
+        createNoiseBuffers(audioCtx);
+
+        compressor = audioCtx.createDynamicsCompressor();
+        compressor.threshold.value = -14;
+        compressor.knee.value = 18;
+        compressor.ratio.value = 4;
+
+        masterGain = audioCtx.createGain();
+        masterGain.gain.value = 0;
+
+        analyserMain = audioCtx.createAnalyser();
+        analyserMain.fftSize = 2048;
+        analyserMain.smoothingTimeConstant = 0.8;
+
+        splitter = audioCtx.createChannelSplitter(2);
+        analyserL = audioCtx.createAnalyser();
+        analyserR = audioCtx.createAnalyser();
+        analyserL.fftSize = 1024;
+        analyserR.fftSize = 1024;
+
+        oscWaveArray = new Float32Array(analyserMain.fftSize);
+        oscFftArray = new Uint8Array(analyserMain.frequencyBinCount);
+        oscLeftArray = new Float32Array(analyserL.fftSize);
+        oscRightArray = new Float32Array(analyserR.fftSize);
+
+        // Routing: sources -> masterGain -> compressor -> analyserMain -> destination
+        masterGain.connect(compressor);
+        compressor.connect(analyserMain);
+        analyserMain.connect(audioCtx.destination);
+        compressor.connect(splitter);
+        splitter.connect(analyserL, 0);
+        splitter.connect(analyserR, 1);
+
+        // 3D HRTF Panner for mono-compatible modes
+        panner3D = audioCtx.createPanner();
+        panner3D.panningModel = 'HRTF';
+        panner3D.distanceModel = 'inverse';
+        panner3D.refDistance = 1;
+        panner3D.maxDistance = 10;
+        panner3D.rolloffFactor = 1;
+        panner3D.positionX.value = 0;
+        panner3D.positionY.value = 0;
+        panner3D.positionZ.value = -1.4;
+
+        toneBus = audioCtx.createGain();
+        toneBus.gain.value = 0.45;
+        toneBus.connect(panner3D);
+        panner3D.connect(masterGain);
+
+        // Binaural direct L/R panners
+        stereoPanL = audioCtx.createStereoPanner();
+        stereoPanL.pan.value = -1;
+        stereoPanR = audioCtx.createStereoPanner();
+        stereoPanR.pan.value = 1;
+        stereoPanL.connect(masterGain);
+        stereoPanR.connect(masterGain);
+
+        // Oscillators
+        oscA = audioCtx.createOscillator();
+        oscB = audioCtx.createOscillator();
+        isoGain = audioCtx.createGain();
+        lfoOsc = audioCtx.createOscillator();
+        lfoDepthGain = audioCtx.createGain();
+
+        oscA.start();
+        oscB.start();
+        lfoOsc.start();
+
+        // Noise Gain
+        noiseGain = audioCtx.createGain();
+        noiseGain.gain.value = 0;
+        noiseGain.connect(masterGain);
+
+        rebuildAudioRouting();
+        startNoiseSource();
+      }
+
+      function startNoiseSource() {
+        if (!audioCtx || !noiseGain) return;
+        if (noiseSource) {
+          try { noiseSource.stop(); } catch (e) {}
+          try { noiseSource.disconnect(); } catch (e) {}
+          noiseSource = null;
+        }
+        if (appState.noiseType === 'off') {
+          noiseGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.05);
+          return;
+        }
+        const buf = appState.noiseType === 'white' ? whiteBuffer : pinkBuffer;
+        if (!buf) return;
+        noiseSource = audioCtx.createBufferSource();
+        noiseSource.buffer = buf;
+        noiseSource.loop = true;
+        noiseSource.connect(noiseGain);
+        noiseSource.start();
+        const nLevel = (appState.noiseMix / 100) * 0.55;
+        noiseGain.gain.setTargetAtTime(nLevel, audioCtx.currentTime, 0.06);
+      }
+
+      function rebuildAudioRouting() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const fc = appState.carrierFreq;
+        const fb = appState.beatFreq;
+
+        // Safely disconnect tone oscillators before re-wiring
+        try { oscA.disconnect(); } catch (e) {}
+        try { oscB.disconnect(); } catch (e) {}
+        try { isoGain.disconnect(); } catch (e) {}
+        try { lfoOsc.disconnect(); } catch (e) {}
+        try { lfoDepthGain.disconnect(); } catch (e) {}
+
+        if (appState.engineMode === 'binaural') {
+          // Strict dichotic presentation: L = fc - fb/2, R = fc + fb/2
+          oscA.type = 'sine';
+          oscB.type = 'sine';
+          oscA.frequency.setTargetAtTime(Math.max(40, fc - fb / 2), now, 0.03);
+          oscB.frequency.setTargetAtTime(fc + fb / 2, now, 0.03);
+
+          const gL = audioCtx.createGain();
+          const gR = audioCtx.createGain();
+          gL.gain.value = 0.28;
+          gR.gain.value = 0.28;
+          oscA.connect(gL);
+          gL.connect(stereoPanL);
+          oscB.connect(gR);
+          gR.connect(stereoPanR);
+        } else if (appState.engineMode === 'monaural') {
+          // Acoustic interference before the ear: oscA + oscB summed into toneBus -> panner3D
+          oscA.type = 'sine';
+          oscB.type = 'sine';
+          oscA.frequency.setTargetAtTime(Math.max(40, fc - fb / 2), now, 0.03);
+          oscB.frequency.setTargetAtTime(fc + fb / 2, now, 0.03);
+          oscA.connect(toneBus);
+          oscB.connect(toneBus);
+        } else if (appState.engineMode === 'isochronic') {
+          // Amplitude-modulated single tone via LFO
+          oscA.type = 'sine';
+          oscA.frequency.setTargetAtTime(fc, now, 0.03);
+          lfoOsc.setPeriodicWave(buildPulsePeriodicWave(audioCtx, appState.dutyCycle / 100));
+          lfoOsc.frequency.setTargetAtTime(fb, now, 0.03);
+
+          isoGain.gain.setTargetAtTime(0.5, now, 0.02);
+          lfoDepthGain.gain.setTargetAtTime(0.48, now, 0.02);
+
+          lfoOsc.connect(lfoDepthGain);
+          lfoDepthGain.connect(isoGain.gain);
+          oscA.connect(isoGain);
+          isoGain.connect(toneBus);
+        } else {
+          // 'pulse40': 1 kHz precision pulse train / broadband click train
+          const isClick = appState.pulseProfile === 'click';
+          oscA.type = isClick ? 'sawtooth' : 'sine';
+          oscA.frequency.setTargetAtTime(fc, now, 0.02);
+
+          lfoOsc.setPeriodicWave(buildPulsePeriodicWave(audioCtx, appState.dutyCycle / 100));
+          lfoOsc.frequency.setTargetAtTime(fb, now, 0.02);
+
+          isoGain.gain.setTargetAtTime(0.48, now, 0.02);
+          lfoDepthGain.gain.setTargetAtTime(0.48, now, 0.02);
+
+          lfoOsc.connect(lfoDepthGain);
+          lfoDepthGain.connect(isoGain.gain);
+
+          if (isClick) {
+            const filter = audioCtx.createBiquadFilter();
+            filter.type = 'bandpass';
+            filter.frequency.value = fc * 1.4;
+            filter.Q.value = 1.2;
+            oscA.connect(filter);
+            filter.connect(isoGain);
+          } else {
+            oscA.connect(isoGain);
+          }
+          isoGain.connect(toneBus);
+        }
+      }
+
+      function updateAudioParameters() {
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+        const fc = appState.carrierFreq;
+        const fb = appState.beatFreq;
+
+        if (masterGain) {
+          const targetVol = isPlaying ? (appState.volume / 100) * 0.55 : 0;
+          masterGain.gain.setTargetAtTime(targetVol, now, 0.04);
+        }
+        if (noiseGain) {
+          const targetNoise = (appState.noiseType === 'off') ? 0 : (appState.noiseMix / 100) * 0.55;
+          noiseGain.gain.setTargetAtTime(targetNoise, now, 0.05);
+        }
+        if (oscA && oscB) {
+          if (appState.engineMode === 'binaural' || appState.engineMode === 'monaural') {
+            oscA.frequency.setTargetAtTime(Math.max(40, fc - fb / 2), now, 0.03);
+            oscB.frequency.setTargetAtTime(fc + fb / 2, now, 0.03);
+          } else {
+            oscA.frequency.setTargetAtTime(fc, now, 0.03);
+            if (lfoOsc) {
+              lfoOsc.frequency.setTargetAtTime(fb, now, 0.03);
+            }
+          }
+        }
+      }
+
+      function triggerClasPinkBurst(splDb) {
+        if (!isClasAudioEnabled) return;
+        if (!audioCtx) initAudioGraph();
+        if (!audioCtx || !pinkBuffer || !compressor) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const now = audioCtx.currentTime;
+        const src = audioCtx.createBufferSource();
+        src.buffer = pinkBuffer;
+        const burstGain = audioCtx.createGain();
+        // Map 32-55 dB SPL to safe gentle amplitude (0.04 - 0.30)
+        const norm = Math.max(0, Math.min(1, (splDb - 28) / 30));
+        const peak = 0.04 + norm * 0.26;
+        burstGain.gain.setValueAtTime(0.0001, now);
+        burstGain.gain.linearRampToValueAtTime(peak, now + 0.008);
+        burstGain.gain.setValueAtTime(peak, now + 0.042);
+        burstGain.gain.linearRampToValueAtTime(0.0001, now + 0.052);
+        src.connect(burstGain);
+        burstGain.connect(compressor);
+        const offset = Math.random() * 2.5;
+        src.start(now, offset, 0.06);
+      }
+
+      // ============================================================
+      // 4. UI Action Handlers (Hoisted function declarations)
+      // ============================================================
+      function toggleAudioEngine() {
+        if (!audioCtx) {
+          initAudioGraph();
+        }
+        if (!audioCtx) return;
+        if (audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        isPlaying = !isPlaying;
+        updateAudioParameters();
+        updateTransportUI();
+      }
+
+      function toggleRampingTimer() {
+        isRamping = !isRamping;
+        if (isRamping) {
+          rampStartTime = performance.now();
+          rampStartFreq = appState.beatFreq;
+          if (!isPlaying) {
+            toggleAudioEngine();
+          }
+          showFeedback(`목표 2.5 Hz 수면 대역까지 ${appState.rampDurationMin}분 주파수 램핑이 시작되었습니다.`);
+        } else {
+          showFeedback(`주파수 램핑 타이머가 정지되었습니다.`);
+        }
+        updateTransportUI();
+      }
+
+      function updateRampDuration(val) {
+        appState.rampDurationMin = Math.max(1, Number(val) || 15);
+        scheduleSave();
+      }
+
+      function applyPreset(presetKey) {
+        const p = PRESETS[presetKey];
+        if (!p) return;
+        appState.preset = presetKey;
+        appState.engineMode = p.engineMode;
+        appState.beatFreq = p.beatFreq;
+        appState.carrierFreq = p.carrierFreq;
+        appState.dutyCycle = p.dutyCycle;
+        if (p.pulseProfile) appState.pulseProfile = p.pulseProfile;
+        appState.noiseType = p.noiseType;
+        appState.noiseMix = p.noiseMix;
+        appState.spatialMode = p.spatialMode;
+        isRamping = false;
+
+        rebuildAudioRouting();
+        startNoiseSource();
+        updateAudioParameters();
+        syncAllUI();
+        scheduleSave();
+        showFeedback(`'${p.label}' 프리셋이 적용되었습니다.`);
+      }
+
+      function setEngineMode(mode) {
+        appState.engineMode = mode;
+        appState.preset = '';
+        if (mode === 'pulse40') {
+          appState.carrierFreq = 1000;
+          appState.beatFreq = 40.0;
+        } else if (mode === 'binaural' && appState.carrierFreq > 700) {
+          appState.carrierFreq = 260;
+        }
+        rebuildAudioRouting();
+        updateAudioParameters();
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setPulseProfile(profile) {
+        appState.pulseProfile = profile;
+        rebuildAudioRouting();
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setNoiseType(type) {
+        appState.noiseType = type;
+        startNoiseSource();
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setVizMode(mode) {
+        appState.vizMode = mode;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setSpatialMode(mode) {
+        appState.spatialMode = mode;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function toggleVisualFlicker() {
+        isFlickerActive = !isFlickerActive;
+        syncFlickerUI();
+      }
+
+      function toggleFlickerExpand() {
+        isFlickerExpanded = !isFlickerExpanded;
+        const stage = document.getElementById('flicker-stage');
+        const btn = document.getElementById('flicker-expand-btn');
+        if (stage) stage.classList.toggle('expanded', isFlickerExpanded);
+        if (btn) btn.textContent = isFlickerExpanded ? `패드 크기 축소` : `패드 크기 확장`;
+      }
+
+      function setFlickerSync(mode) {
+        appState.flickerSync = mode;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setFlickerWave(wave) {
+        appState.flickerWave = wave;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function setFlickerColor(col) {
+        appState.flickerColor = col;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function toggleClasSim() {
+        isClasRunning = !isClasRunning;
+        const btn = document.getElementById('clas-run-btn');
+        if (btn) {
+          btn.textContent = isClasRunning ? `CLAS 시뮬레이터 일시정지` : `CLAS 시뮬레이터 재개`;
+          btn.classList.toggle('playing', isClasRunning);
+        }
+      }
+
+      function toggleClasAudio() {
+        isClasAudioEnabled = !isClasAudioEnabled;
+        if (isClasAudioEnabled && !audioCtx) {
+          initAudioGraph();
+        }
+        if (isClasAudioEnabled && audioCtx && audioCtx.state === 'suspended') {
+          audioCtx.resume();
+        }
+        const btn = document.getElementById('clas-audio-btn');
+        if (btn) {
+          btn.textContent = isClasAudioEnabled ? `50 ms 핑크 펄스 소리: 켜짐` : `50 ms 핑크 펄스 소리: 꺼짐`;
+          btn.classList.toggle('playing', isClasAudioEnabled);
+        }
+      }
+
+      function setClasPhase(phase) {
+        appState.clasPhase = phase;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function toggleClasAutoVol() {
+        appState.clasAutoVol = !appState.clasAutoVol;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function toggleClasRefractory() {
+        appState.clasRefractory = !appState.clasRefractory;
+        syncAllUI();
+        scheduleSave();
+      }
+
+      function applyTableRow(key) {
+        if (key === 'pink') {
+          appState.noiseType = 'pink';
+          appState.noiseMix = 50;
+          startNoiseSource();
+          syncAllUI();
+          showFeedback(`1/f 핑크 노이즈 마스킹이 50%로 설정되었습니다.`);
+        } else if (key === 'white') {
+          appState.noiseType = 'white';
+          appState.noiseMix = 40;
+          startNoiseSource();
+          syncAllUI();
+          showFeedback(`백색 노이즈 차폐 레이어가 40%로 설정되었습니다.`);
+        } else if (key === 'clas') {
+          const sec = document.getElementById('clas-canvas');
+          if (sec) sec.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          if (!isClasRunning) toggleClasSim();
+        } else {
+          setEngineMode(key);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        scheduleSave();
+      }
+
+      // Dual-input slider/number sync handlers (Dedicated per direction!)
+      function syncVolumeFromSlider(val) {
+        appState.volume = Math.max(0, Math.min(100, Number(val) || 0));
+        updateAudioParameters();
+        updateVolumeReadout();
+        scheduleSave();
+      }
+
+      function syncBeatFromSlider(val) {
+        const v = Math.max(0.5, Math.min(45, Number(val) || 0.5));
+        appState.beatFreq = v;
+        const numEl = document.getElementById('num-beat');
+        if (numEl) numEl.value = v;
+        updateAudioParameters();
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+      function syncBeatFromNumber(val) {
+        const v = Math.max(0.5, Math.min(45, Number(val) || 0.5));
+        appState.beatFreq = v;
+        const slEl = document.getElementById('slider-beat');
+        if (slEl) slEl.value = v;
+        updateAudioParameters();
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+
+      function syncCarrierFromSlider(val) {
+        const v = Math.max(100, Math.min(1000, Number(val) || 100));
+        appState.carrierFreq = v;
+        const numEl = document.getElementById('num-carrier');
+        if (numEl) numEl.value = v;
+        updateAudioParameters();
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+      function syncCarrierFromNumber(val) {
+        const v = Math.max(100, Math.min(1000, Number(val) || 100));
+        appState.carrierFreq = v;
+        const slEl = document.getElementById('slider-carrier');
+        if (slEl) slEl.value = v;
+        updateAudioParameters();
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+
+      function syncDutyFromSlider(val) {
+        const v = Math.max(15, Math.min(85, Number(val) || 35));
+        appState.dutyCycle = v;
+        const numEl = document.getElementById('num-duty');
+        if (numEl) numEl.value = v;
+        if (audioCtx && (appState.engineMode === 'isochronic' || appState.engineMode === 'pulse40')) {
+          lfoOsc.setPeriodicWave(buildPulsePeriodicWave(audioCtx, v / 100));
+        }
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+      function syncDutyFromNumber(val) {
+        const v = Math.max(15, Math.min(85, Number(val) || 35));
+        appState.dutyCycle = v;
+        const slEl = document.getElementById('slider-duty');
+        if (slEl) slEl.value = v;
+        if (audioCtx && (appState.engineMode === 'isochronic' || appState.engineMode === 'pulse40')) {
+          lfoOsc.setPeriodicWave(buildPulsePeriodicWave(audioCtx, v / 100));
+        }
+        updateTelemetryAndEquations();
+        scheduleSave();
+      }
+
+      function syncNoiseFromSlider(val) {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        appState.noiseMix = v;
+        const numEl = document.getElementById('num-noise');
+        if (numEl) numEl.value = v;
+        updateAudioParameters();
+        scheduleSave();
+      }
+      function syncNoiseFromNumber(val) {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        appState.noiseMix = v;
+        const slEl = document.getElementById('slider-noise');
+        if (slEl) slEl.value = v;
+        updateAudioParameters();
+        scheduleSave();
+      }
+
+      function syncOrbitSpeedFromSlider(val) {
+        const v = Math.max(0.05, Math.min(2.0, Number(val) || 0.25));
+        appState.orbitSpeed = v;
+        const numEl = document.getElementById('num-orbit-speed');
+        if (numEl) numEl.value = v;
+        scheduleSave();
+      }
+      function syncOrbitSpeedFromNumber(val) {
+        const v = Math.max(0.05, Math.min(2.0, Number(val) || 0.25));
+        appState.orbitSpeed = v;
+        const slEl = document.getElementById('slider-orbit-speed');
+        if (slEl) slEl.value = v;
+        scheduleSave();
+      }
+
+      function syncOrbitRadiusFromSlider(val) {
+        const v = Math.max(0.5, Math.min(3.0, Number(val) || 1.4));
+        appState.orbitRadius = v;
+        const numEl = document.getElementById('num-orbit-radius');
+        if (numEl) numEl.value = v;
+        scheduleSave();
+      }
+      function syncOrbitRadiusFromNumber(val) {
+        const v = Math.max(0.5, Math.min(3.0, Number(val) || 1.4));
+        appState.orbitRadius = v;
+        const slEl = document.getElementById('slider-orbit-radius');
+        if (slEl) slEl.value = v;
+        scheduleSave();
+      }
+
+      function syncFlickerIntensityFromSlider(val) {
+        const v = Math.max(10, Math.min(85, Number(val) || 40));
+        appState.flickerIntensity = v;
+        const numEl = document.getElementById('num-flicker-intensity');
+        if (numEl) numEl.value = v;
+        scheduleSave();
+      }
+      function syncFlickerIntensityFromNumber(val) {
+        const v = Math.max(10, Math.min(85, Number(val) || 40));
+        appState.flickerIntensity = v;
+        const slEl = document.getElementById('slider-flicker-intensity');
+        if (slEl) slEl.value = v;
+        scheduleSave();
+      }
+
+      function syncClasArousalFromSlider(val) {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        appState.clasArousal = v;
+        const numEl = document.getElementById('num-clas-arousal');
+        if (numEl) numEl.value = v;
+        scheduleSave();
+      }
+      function syncClasArousalFromNumber(val) {
+        const v = Math.max(0, Math.min(100, Number(val) || 0));
+        appState.clasArousal = v;
+        const slEl = document.getElementById('slider-clas-arousal');
+        if (slEl) slEl.value = v;
+        scheduleSave();
+      }
+
+      // Reset with inline 2-step confirmation (no confirm()!)
+      function handleResetDefaults(btn) {
+        if (btn.dataset.armed !== 'true') {
+          btn.dataset.armed = 'true';
+          btn.classList.add('btn-danger-arm');
+          btn.textContent = `다시 클릭하여 초기화`;
+          setTimeout(function () {
+            if (btn.dataset.armed === 'true') {
+              btn.dataset.armed = 'false';
+              btn.classList.remove('btn-danger-arm');
+              btn.textContent = `기본값 복원`;
+            }
+          }, 3500);
+          return;
+        }
+        btn.dataset.armed = 'false';
+        btn.classList.remove('btn-danger-arm');
+        btn.textContent = `기본값 복원`;
+
+        appState = Object.assign({}, DEFAULT_STATE);
+        isRamping = false;
+        isFlickerActive = false;
+        clasTriggersCount = 0;
+        clasAttenuatedCount = 0;
+        rebuildAudioRouting();
+        startNoiseSource();
+        updateAudioParameters();
+        syncAllUI();
+        saveStateNow();
+        showFeedback(`모든 신시사이저 및 시뮬레이터 파라미터가 기본값으로 초기화되었습니다.`);
+      }
+
+      function exportSessionConfig() {
+        const payload = JSON.stringify({
+          exportedAt: new Date().toISOString(),
+          config: appState
+        }, null, 2);
+        if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === 'function') {
+          window.notebookAppApi.triggerFileDownload({
+            content: payload,
+            contentType: 'text/plain',
+            encoding: 'UTF-8',
+            filename: 'neuro-entrainment-synth-config.json'
+          });
+          showFeedback(`현재 구성 파일(JSON) 내보내기가 완료되었습니다.`);
+        } else {
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = 'neuro-entrainment-synth-config.json';
+          a.click();
+          URL.revokeObjectURL(url);
+          showFeedback(`현재 구성 파일(JSON)을 다운로드했습니다.`);
+        }
+      }
+
+      function showFeedback(msg) {
+        const el = document.getElementById('persistence-status');
+        if (!el) return;
+        el.textContent = msg;
+      }
+
+      // ============================================================
+      // 5. UI Synchronization Helpers
+      // ============================================================
+      function updateVolumeReadout() {
+        const el = document.getElementById('readout-volume');
+        if (!el) return;
+        const spl = Math.round(28 + (appState.volume / 100) * 38);
+        el.textContent = `${appState.volume}% · ~${spl} dB SPL`;
+      }
+
+      function updateTransportUI() {
+        const playBtn = document.getElementById('master-play-btn');
+        const playLabel = document.getElementById('master-play-label');
+        const vizBadge = document.getElementById('viz-source-badge');
+        if (playBtn && playLabel) {
+          playBtn.classList.toggle('playing', isPlaying);
+          playLabel.textContent = isPlaying ? `신시사이저 일시정지` : `신시사이저 시작`;
+        }
+        if (vizBadge) {
+          vizBadge.textContent = isPlaying ? `실시간 Web Audio 출력` : `수식 파형 미리보기`;
+          vizBadge.className = isPlaying ? `status-chip` : `status-chip cyan`;
+        }
+
+        const rampBtn = document.getElementById('ramp-toggle-btn');
+        if (rampBtn) {
+          rampBtn.textContent = isRamping ? `램핑 중지` : `램핑 시작`;
+          rampBtn.classList.toggle('playing', isRamping);
+        }
+      }
+
+      function syncFlickerUI() {
+        const chip = document.getElementById('flicker-status-chip');
+        const btn = document.getElementById('flicker-toggle-btn');
+        const cap = document.getElementById('flicker-caption');
+        const orb = document.getElementById('flicker-orb');
+        const stage = document.getElementById('flicker-stage');
+
+        const fHz = appState.flickerSync === 'lock40' ? 40.0 : appState.beatFreq;
+        if (orb) orb.textContent = `${fHz.toFixed(1)} Hz`;
+
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (isFlickerActive) {
+          if (chip) {
+            chip.textContent = reduced ? `정적 위상 표시 (모션 축소)` : `동조 점멸 활성 (${fHz.toFixed(1)} Hz)`;
+            chip.className = `status-chip`;
+          }
+          if (btn) {
+            btn.textContent = `시각 플리커 중지`;
+            btn.classList.add('playing');
+          }
+          if (cap) {
+            cap.textContent = reduced
+              ? `prefers-reduced-motion이 활성화되어 고주파 점멸 대신 안정 위상 링을 표시합니다.`
+              : `${fHz.toFixed(1)} Hz · ${appState.flickerWave === 'strobe' ? '구형파 스트로브' : '부드러운 사인파'} · 대비 ${appState.flickerIntensity}%`;
+          }
+        } else {
+          if (chip) {
+            chip.textContent = `안전 대기 중 (OFF)`;
+            chip.className = `status-chip warn`;
+          }
+          if (btn) {
+            btn.textContent = `시각 플리커 활성화`;
+            btn.classList.remove('playing');
+          }
+          if (cap) {
+            cap.textContent = `시각 자극 대기 중 · 위 버튼으로 안전하게 시작`;
+          }
+          if (stage) stage.style.backgroundColor = '';
+          if (orb) {
+            orb.style.opacity = '1';
+            orb.style.backgroundColor = '';
+            orb.style.borderColor = '';
+          }
+        }
+      }
+
+      function updateTelemetryAndEquations() {
+        const bandInfo = describeBand(appState.beatFreq);
+        const meta = ENGINE_META[appState.engineMode] || ENGINE_META.monaural;
+
+        const elFreq = document.getElementById('tile-freq');
+        const elBand = document.getElementById('tile-band');
+        const elEngine = document.getElementById('tile-engine');
+        const elCarrier = document.getElementById('tile-carrier');
+        const elAssr = document.getElementById('tile-assr');
+        const elAssrDet = document.getElementById('tile-assr-detail');
+        const elHeadphone = document.getElementById('tile-headphone');
+        const elSpatial = document.getElementById('tile-spatial');
+        const elBadge = document.getElementById('engine-badge');
+        const elCaution = document.getElementById('engine-caution');
+        const elEq = document.getElementById('equation-readout');
+        const elMech = document.getElementById('mechanism-readout');
+
+        if (elFreq) elFreq.textContent = `${appState.beatFreq.toFixed(1)} Hz`;
+        if (elBand) elBand.textContent = `${bandInfo.band} · ${bandInfo.desc}`;
+        if (elEngine) elEngine.textContent = meta.tileName;
+        if (elCarrier) {
+          const extra = appState.engineMode === 'pulse40'
+            ? (appState.pulseProfile === 'click' ? `광대역 클릭 트레인` : `1 kHz 순음 펄스`)
+            : `듀티 ${appState.dutyCycle}%`;
+          elCarrier.textContent = `${appState.carrierFreq} Hz 반송파 · ${extra}`;
+        }
+        if (elAssr) elAssr.textContent = meta.assr;
+        if (elAssrDet) {
+          elAssrDet.textContent = meta.assrDetail;
+          elAssrDet.className = appState.engineMode === 'binaural' ? `metric-delta warn` : `metric-delta`;
+        }
+        if (elHeadphone) elHeadphone.textContent = meta.headphone;
+        if (elSpatial) {
+          const spLabel = appState.engineMode === 'binaural'
+            ? `양이 분리 유지 (HRTF 우회)`
+            : `HRTF 3D 공간: ${SPATIAL_META[appState.spatialMode] || '고정'}`;
+          elSpatial.textContent = spLabel;
+        }
+        if (elBadge) elBadge.textContent = meta.badge;
+        if (elCaution) elCaution.textContent = meta.caution;
+        if (elMech) elMech.textContent = `신경생리 기전: ${meta.mechanism}`;
+
+        if (elEq) {
+          const fc = appState.carrierFreq;
+          const fb = appState.beatFreq.toFixed(1);
+          if (appState.engineMode === 'monaural') {
+            elEq.textContent = `y(t) = sin(2π·${(fc - appState.beatFreq / 2).toFixed(1)}·t) + sin(2π·${(fc + appState.beatFreq / 2).toFixed(1)}·t)  [맥동 ${fb} Hz]`;
+          } else if (appState.engineMode === 'binaural') {
+            elEq.textContent = `y_L(t) = sin(2π·${(fc - appState.beatFreq / 2).toFixed(1)}·t)  |  y_R(t) = sin(2π·${(fc + appState.beatFreq / 2).toFixed(1)}·t)  [Δf = ${fb} Hz]`;
+          } else if (appState.engineMode === 'isochronic') {
+            elEq.textContent = `y(t) = [0.5 + 0.48·pulse(${fb} Hz, ${appState.dutyCycle}%)] · sin(2π·${fc}·t)`;
+          } else {
+            const carrierLabel = appState.pulseProfile === 'click' ? `harmonics(${fc} Hz)` : `sin(2π·${fc}·t)`;
+            elEq.textContent = `y(t) = rect_train(${fb} Hz, duty ${appState.dutyCycle}%) · ${carrierLabel}`;
+          }
+        }
+      }
+
+      function syncAllUI() {
+        // Preset buttons
+        document.querySelectorAll('#preset-grid .seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.preset === appState.preset);
+        });
+        // Engine buttons
+        document.querySelectorAll('#engine-grid .seg-btn').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.engine === appState.engineMode);
+        });
+        // Pulse40 sub-options
+        const p40 = document.getElementById('pulse40-options');
+        if (p40) p40.style.display = appState.engineMode === 'pulse40' ? 'flex' : 'none';
+        document.querySelectorAll('[data-pulse-type]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.pulseType === appState.pulseProfile);
+        });
+
+        // Noise buttons
+        document.querySelectorAll('[data-noise]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.noise === appState.noiseType);
+        });
+        const noiseNote = document.getElementById('noise-note');
+        if (noiseNote) {
+          if (appState.noiseType === 'white') {
+            noiseNote.textContent = `백색 노이즈는 전 주파수 대역에 균일한 에너지를 분포시켜 외부 소음 마스킹(개선율 33%)에 적합합니다.`;
+          } else if (appState.noiseType === 'pink') {
+            noiseNote.textContent = `Paul Kellet 알고리즘 기반 1/f 핑크 노이즈는 고주파 순음의 청각 피로를 줄이고 서파 활성(SWA) 및 수면 질(81.9%)에 유리합니다.`;
+          } else {
+            noiseNote.textContent = `노이즈 마스킹 레이어가 비활성화되었습니다. 순수 뇌파 동조 신호만 출력됩니다.`;
+          }
+        }
+
+        // Viz buttons
+        document.querySelectorAll('[data-viz]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.viz === appState.vizMode);
+        });
+
+        // Spatial buttons
+        document.querySelectorAll('[data-spatial]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.spatial === appState.spatialMode);
+        });
+        const spBadge = document.getElementById('spatial-badge');
+        if (spBadge) spBadge.textContent = SPATIAL_META[appState.spatialMode] || `고정`;
+
+        // Flicker buttons
+        document.querySelectorAll('[data-flicker-sync]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.flickerSync === appState.flickerSync);
+        });
+        document.querySelectorAll('[data-flicker-wave]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.flickerWave === appState.flickerWave);
+        });
+        document.querySelectorAll('[data-flicker-color]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.flickerColor === appState.flickerColor);
+        });
+
+        // CLAS buttons
+        document.querySelectorAll('[data-clas-phase]').forEach(function (b) {
+          b.classList.toggle('active', b.dataset.clasPhase === appState.clasPhase);
+        });
+        const autoBtn = document.getElementById('clas-autovol-btn');
+        if (autoBtn) {
+          autoBtn.textContent = appState.clasAutoVol ? `활성` : `비활성`;
+          autoBtn.classList.toggle('on', appState.clasAutoVol);
+        }
+        const refBtn = document.getElementById('clas-refractory-btn');
+        if (refBtn) {
+          refBtn.textContent = appState.clasRefractory ? `활성` : `비활성`;
+          refBtn.classList.toggle('on', appState.clasRefractory);
+        }
+        const clasRunBtn = document.getElementById('clas-run-btn');
+        if (clasRunBtn) {
+          clasRunBtn.textContent = isClasRunning ? `CLAS 시뮬레이터 일시정지` : `CLAS 시뮬레이터 재개`;
+          clasRunBtn.classList.toggle('playing', isClasRunning);
+        }
+
+        // Inputs
+        const setPair = function (sliderId, numId, value) {
+          const s = document.getElementById(sliderId);
+          const n = document.getElementById(numId);
+          if (s) s.value = value;
+          if (n) n.value = value;
+        };
+        const volEl = document.getElementById('slider-volume');
+        if (volEl) volEl.value = appState.volume;
+        const rampSel = document.getElementById('select-ramp-duration');
+        if (rampSel) rampSel.value = String(appState.rampDurationMin);
+
+        setPair('slider-beat', 'num-beat', appState.beatFreq);
+        setPair('slider-carrier', 'num-carrier', appState.carrierFreq);
+        setPair('slider-duty', 'num-duty', appState.dutyCycle);
+        setPair('slider-noise', 'num-noise', appState.noiseMix);
+        setPair('slider-orbit-speed', 'num-orbit-speed', appState.orbitSpeed);
+        setPair('slider-orbit-radius', 'num-orbit-radius', appState.orbitRadius);
+        setPair('slider-flicker-intensity', 'num-flicker-intensity', appState.flickerIntensity);
+        setPair('slider-clas-arousal', 'num-clas-arousal', appState.clasArousal);
+
+        updateVolumeReadout();
+        updateTransportUI();
+        syncFlickerUI();
+        updateTelemetryAndEquations();
+      }
+
+      // ============================================================
+      // 6. Real-Time Render & Simulation Loop (Single RAF Owner)
+      // ============================================================
+      function resizeCanvasToDisplaySize(canvas) {
+        if (!canvas) return false;
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const w = Math.floor(canvas.clientWidth * dpr);
+        const h = Math.floor(canvas.clientHeight * dpr);
+        if (w > 0 && h > 0 && (canvas.width !== w || canvas.height !== h)) {
+          canvas.width = w;
+          canvas.height = h;
+          return true;
+        }
+        return false;
+      }
+
+      function updateSpatialEngine(dt) {
+        const speed = appState.orbitSpeed;
+        const radius = appState.orbitRadius;
+        spatialPhase += dt * speed * Math.PI * 2;
+
+        let x = 0;
+        let z = -radius;
+        if (appState.spatialMode === 'static') {
+          x = 0;
+          z = -radius;
+          currentAzimuthDeg = 0;
+        } else if (appState.spatialMode === 'orbit') {
+          x = Math.sin(spatialPhase) * radius;
+          z = -Math.cos(spatialPhase) * radius;
+          currentAzimuthDeg = Math.round(((spatialPhase * 180 / Math.PI) % 360 + 360) % 360);
+        } else if (appState.spatialMode === 'figure8') {
+          x = Math.sin(spatialPhase) * radius;
+          z = -Math.sin(spatialPhase * 2) * (radius * 0.65) - 0.5;
+          currentAzimuthDeg = Math.round((Math.atan2(x, -z) * 180 / Math.PI + 360) % 360);
+        } else if (appState.spatialMode === 'pan') {
+          // C2 Sine/Cosine Pan Law
+          x = Math.sin(spatialPhase) * radius;
+          z = -Math.max(0.4, Math.cos(spatialPhase * 0.5) * radius * 0.5 + 0.5);
+          currentAzimuthDeg = Math.round((Math.sin(spatialPhase) * 90 + 360) % 360);
+        } else if (appState.spatialMode === 'alternate') {
+          // C3 Alternate L/R jumps
+          const side = Math.sin(spatialPhase) >= 0 ? 1 : -1;
+          x = side * radius;
+          z = -0.5;
+          currentAzimuthDeg = side > 0 ? 90 : 270;
+        }
+
+        // Woodworth ITD approximation: r/c * (theta + sin(theta))
+        const thetaRad = Math.atan2(x, -z);
+        currentItdUs = Math.round(280 * (thetaRad + Math.sin(thetaRad)));
+        const panNorm = Math.max(-1, Math.min(1, x / Math.max(0.5, radius)));
+        currentRightPct = Math.round(50 + panNorm * 42);
+        currentLeftPct = 100 - currentRightPct;
+
+        if (audioCtx && panner3D && appState.engineMode !== 'binaural') {
+          const now = audioCtx.currentTime;
+          panner3D.positionX.setTargetAtTime(x, now, 0.02);
+          panner3D.positionZ.setTargetAtTime(z, now, 0.02);
+        }
+
+        const azEl = document.getElementById('readout-azimuth');
+        const itdEl = document.getElementById('readout-itd');
+        const ildEl = document.getElementById('readout-ild');
+        if (azEl) azEl.textContent = `${currentAzimuthDeg}°`;
+        if (itdEl) itdEl.textContent = `${currentItdUs > 0 ? '+' : ''}${currentItdUs} μs`;
+        if (ildEl) ildEl.textContent = `${currentLeftPct}% / ${currentRightPct}%`;
+      }
+
+      function updateRampingTimerState(nowMs) {
+        const label = document.getElementById('readout-ramp-timer');
+        if (!isRamping) {
+          if (label) label.textContent = `대기 중`;
+          return;
+        }
+        const totalMs = appState.rampDurationMin * 60 * 1000;
+        const elapsed = nowMs - rampStartTime;
+        const progress = Math.min(1, elapsed / totalMs);
+        const targetSleepFreq = 2.5;
+        const newFreq = rampStartFreq + (targetSleepFreq - rampStartFreq) * progress;
+        appState.beatFreq = Math.round(newFreq * 10) / 10;
+
+        const sl = document.getElementById('slider-beat');
+        const nm = document.getElementById('num-beat');
+        if (sl) sl.value = appState.beatFreq;
+        if (nm) nm.value = appState.beatFreq;
+
+        updateAudioParameters();
+        updateTelemetryAndEquations();
+
+        const remSec = Math.max(0, Math.ceil((totalMs - elapsed) / 1000));
+        const mm = String(Math.floor(remSec / 60)).padStart(2, '0');
+        const ss = String(remSec % 60).padStart(2, '0');
+        if (label) label.textContent = `남은 시간 ${mm}:${ss} (${appState.beatFreq.toFixed(1)} Hz)`;
+
+        if (progress >= 1) {
+          isRamping = false;
+          updateTransportUI();
+          showFeedback(`목표 수면 대역 2.5 Hz 도달 · 주파수 램핑이 완료되었습니다.`);
+        }
+      }
+
+      function updateFlickerRender(dt, colors) {
+        if (!isFlickerActive) return;
+        const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        const orb = document.getElementById('flicker-orb');
+        const stage = document.getElementById('flicker-stage');
+        if (!orb || !stage) return;
+
+        const baseColor = appState.flickerColor === 'amber'
+          ? colors.flickerAmber
+          : (appState.flickerColor === 'white' ? colors.flickerWhite : colors.flickerCyan);
+
+        if (reduced) {
+          orb.style.backgroundColor = colors.surfaceHigh;
+          orb.style.borderColor = baseColor;
+          orb.style.opacity = '1';
+          return;
+        }
+
+        const freq = appState.flickerSync === 'lock40' ? 40.0 : appState.beatFreq;
+        flickerPhase += dt * freq * Math.PI * 2;
+        const raw = Math.sin(flickerPhase);
+        const mod = appState.flickerWave === 'strobe'
+          ? (raw >= 0 ? 1 : 0.08)
+          : (0.5 + 0.5 * raw);
+
+        const intensity = appState.flickerIntensity / 100;
+        const opacity = 0.14 + mod * intensity * 0.86;
+        orb.style.backgroundColor = baseColor;
+        orb.style.borderColor = baseColor;
+        orb.style.opacity = opacity.toFixed(3);
+        orb.style.color = opacity > 0.55 ? colors.bg : colors.text;
+        stage.style.backgroundColor = mod > 0.5 && intensity > 0.45 ? colors.surface : colors.bg;
+      }
+
+      function stepClasSimulation(dt, colors) {
+        if (!isClasRunning) return;
+        clasSimTime += dt;
+        // 0.78 Hz slow oscillation (~1.28s per cycle)
+        const soFreq = 0.78;
+        const prevPhase = clasPhaseRad % (Math.PI * 2);
+        clasPhaseRad += dt * soFreq * Math.PI * 2;
+        const normPhase = clasPhaseRad % (Math.PI * 2);
+        if (normPhase < prevPhase) {
+          clasLastTriggerFiredPhase = false;
+        }
+
+        // Arousal noise simulation (alpha/beta intrusion)
+        const arousalWave = (appState.clasArousal / 100) * (0.55 + 0.45 * Math.sin(clasSimTime * 9.3));
+        const highArousal = arousalWave > 0.52;
+
+        // Auto volume attenuation (32 - 55 dB SPL)
+        let targetSpl = 48 - (appState.clasArousal / 100) * 14;
+        if (appState.clasAutoVol && highArousal) {
+          targetSpl = 33;
+        } else if (!appState.clasAutoVol && highArousal) {
+          targetSpl = 62;
+        }
+        clasCurrentSpl = Math.round(Math.max(32, Math.min(65, targetSpl)));
+
+        // Amplification gain depending on phase targeting
+        let ampGain = 1.0;
+        if (appState.clasPhase === 'up') {
+          ampGain = highArousal && !appState.clasAutoVol ? 0.85 : 1.32;
+        } else if (appState.clasPhase === 'down') {
+          ampGain = 0.64;
+        }
+
+        // Check trigger condition
+        // Up-phase ~45 deg past trough: trough is 1.5*PI, +45 deg is ~1.75*PI
+        // Down-phase ~45 deg past peak: peak is 0.5*PI, +45 deg is ~0.75*PI
+        let triggerHere = false;
+        const refractoryOk = !appState.clasRefractory || (clasSimTime - clasLastTriggerTime >= 1.2);
+
+        if (!clasLastTriggerFiredPhase && appState.clasPhase !== 'sham') {
+          const targetAngle = appState.clasPhase === 'up' ? Math.PI * 1.75 : Math.PI * 0.75;
+          if (normPhase >= targetAngle && normPhase < targetAngle + 0.35) {
+            clasLastTriggerFiredPhase = true;
+            if (appState.clasAutoVol && highArousal) {
+              clasAttenuatedCount++;
+            } else if (refractoryOk) {
+              triggerHere = true;
+              clasLastTriggerTime = clasSimTime;
+              clasTriggersCount++;
+              clasSuppressTimer = appState.clasRefractory ? 0.25 : 1.1;
+              triggerClasPinkBurst(clasCurrentSpl);
+            }
+          }
+        }
+
+        if (clasSuppressTimer > 0) {
+          clasSuppressTimer = Math.max(0, clasSuppressTimer - dt);
+        }
+
+        const soVal = Math.sin(normPhase) * 34 * ampGain + (Math.random() - 0.5) * (arousalWave * 10);
+        // Spindle bursts naturally near Up-state peak (~0.3*PI to 0.7*PI), suppressed if clasSuppressTimer > 0
+        const nearUpPeak = normPhase > 0.25 * Math.PI && normPhase < 0.85 * Math.PI;
+        const spindleSuppFactor = clasSuppressTimer > 0 && !appState.clasRefractory ? 0.22 : 1.0;
+        const spindleAmp = nearUpPeak
+          ? (appState.clasPhase === 'up' ? 18 : (appState.clasPhase === 'down' ? 7 : 12)) * spindleSuppFactor
+          : 2;
+        const spindleVal = Math.sin(clasSimTime * 13.5 * Math.PI * 2) * spindleAmp;
+
+        clasSoHistory.push(soVal);
+        clasSoHistory.shift();
+        clasSpindleHistory.push(spindleVal);
+        clasSpindleHistory.shift();
+        clasTriggerMarks.push(triggerHere ? appState.clasPhase : null);
+        clasTriggerMarks.shift();
+
+        // Update CLAS metric cards
+        const soEl = document.getElementById('clas-so-amp');
+        const soNoteEl = document.getElementById('clas-so-note');
+        const spEl = document.getElementById('clas-spindle-coupling');
+        const spNoteEl = document.getElementById('clas-spindle-note');
+        const splEl = document.getElementById('clas-spl');
+        const splNoteEl = document.getElementById('clas-spl-note');
+        const cntEl = document.getElementById('clas-counts');
+        const cntNoteEl = document.getElementById('clas-counts-note');
+
+        if (soEl && soNoteEl) {
+          if (appState.clasPhase === 'up') {
+            soEl.textContent = `+32%`;
+            soNoteEl.textContent = `Up-state 동기 탈분극 증폭`;
+            soNoteEl.className = `metric-delta`;
+          } else if (appState.clasPhase === 'down') {
+            soEl.textContent = `-36%`;
+            soNoteEl.textContent = `Down-phase 역위상 서파 억제`;
+            soNoteEl.className = `metric-delta err`;
+          } else {
+            soEl.textContent = `0%`;
+            soNoteEl.textContent = `Sham 무자극 기준선`;
+            soNoteEl.className = `metric-delta neutral`;
+          }
+        }
+        if (spEl && spNoteEl) {
+          const coupling = appState.clasPhase === 'up'
+            ? (appState.clasRefractory ? 0.86 : 0.61)
+            : (appState.clasPhase === 'down' ? 0.34 : 0.68);
+          spEl.textContent = coupling.toFixed(2);
+          spNoteEl.textContent = appState.clasRefractory
+            ? `1.2 s 불응기 게이트로 해마 SWR·방추파 억제 차단`
+            : `자극 직후 SWR·방추파 일시 억제(Suppression) 발생`;
+          spNoteEl.className = appState.clasRefractory ? `metric-delta` : `metric-delta warn`;
+        }
+        if (splEl && splNoteEl) {
+          splEl.textContent = `${clasCurrentSpl} dB`;
+          splNoteEl.textContent = clasCurrentSpl <= 55
+            ? `안전 수면 범위 (32–55 dB SPL)`
+            : `각성 역치 초과 (수면 분절 위험)`;
+          splNoteEl.className = clasCurrentSpl <= 55 ? `metric-delta` : `metric-delta err`;
+        }
+        if (cntEl && cntNoteEl) {
+          cntEl.textContent = `${clasTriggersCount} / ${clasAttenuatedCount}`;
+          cntNoteEl.textContent = `50 ms 핑크 펄스 주입 / α·β 각성 차단`;
+        }
+      }
+
+      function drawOscilloscope(colors, nowSec) {
+        const canvas = document.getElementById('osc-canvas');
+        if (!canvas) return;
+        resizeCanvasToDisplaySize(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Gridlines
+        ctx.strokeStyle = colors.outlineVariant;
+        ctx.lineWidth = 1;
+        for (let i = 1; i < 4; i++) {
+          const y = (h / 4) * i;
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(w, y);
+          ctx.stroke();
+        }
+        for (let j = 1; j < 6; j++) {
+          const x = (w / 6) * j;
+          ctx.beginPath();
+          ctx.moveTo(x, 0);
+          ctx.lineTo(x, h);
+          ctx.stroke();
+        }
+
+        if (appState.vizMode === 'fft') {
+          const bars = 64;
+          const barW = w / bars;
+          if (isPlaying && analyserMain && oscFftArray) {
+            analyserMain.getByteFrequencyData(oscFftArray);
+            for (let i = 0; i < bars; i++) {
+              const binIdx = Math.floor(i * (oscFftArray.length * 0.18) / bars);
+              const val = oscFftArray[binIdx] / 255;
+              const bh = val * (h - 28);
+              ctx.fillStyle = i % 2 === 0 ? colors.primary : colors.tertiary;
+              ctx.fillRect(i * barW + 2, h - bh - 12, Math.max(2, barW - 4), bh);
+            }
+          } else {
+            // Mathematical spectrum preview
+            const carrierNorm = appState.carrierFreq / 1200;
+            const peakBin = Math.floor(carrierNorm * bars);
+            for (let i = 0; i < bars; i++) {
+              const dist = Math.abs(i - peakBin);
+              let amp = Math.exp(-(dist * dist) / 2.2) * 0.85;
+              if (appState.noiseType === 'pink') {
+                amp += (appState.noiseMix / 100) * (0.35 / Math.sqrt(i + 1));
+              } else if (appState.noiseType === 'white') {
+                amp += (appState.noiseMix / 100) * 0.18;
+              }
+              const bh = Math.min(1, amp) * (h - 28);
+              ctx.fillStyle = dist < 2 ? colors.primary : colors.context;
+              ctx.fillRect(i * barW + 2, h - bh - 12, Math.max(2, barW - 4), bh);
+            }
+          }
+          ctx.fillStyle = colors.textMuted;
+          ctx.font = `12px ${colors.fontLabel}`;
+          ctx.fillText(`저주파 (1/f 노이즈)`, 10, 18);
+          ctx.fillText(`반송파 ~${appState.carrierFreq} Hz`, w - 135, 18);
+          return;
+        }
+
+        if (appState.vizMode === 'stereo') {
+          // Draw Left (Cyan) and Right (Sage) channels
+          const drawChannel = function (color, isRight) {
+            ctx.strokeStyle = color;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            const samples = 240;
+            const hasLive = isPlaying && analyserL && analyserR && oscLeftArray && oscRightArray;
+            if (hasLive) {
+              if (isRight) analyserR.getFloatTimeDomainData(oscRightArray);
+              else analyserL.getFloatTimeDomainData(oscLeftArray);
+            }
+            const arr = isRight ? oscRightArray : oscLeftArray;
+            for (let i = 0; i < samples; i++) {
+              const x = (i / (samples - 1)) * w;
+              let v = 0;
+              if (hasLive && arr) {
+                const idx = Math.floor((i / samples) * (arr.length * 0.5));
+                v = arr[idx] * 1.8;
+              } else {
+                const t = nowSec + (i / samples) * 0.04;
+                const f = appState.engineMode === 'binaural'
+                  ? (isRight ? appState.carrierFreq + appState.beatFreq / 2 : appState.carrierFreq - appState.beatFreq / 2)
+                  : appState.carrierFreq;
+                const panGain = appState.engineMode === 'binaural' ? 1 : (isRight ? currentRightPct / 50 : currentLeftPct / 50);
+                v = Math.sin(t * (f * 0.15) * Math.PI * 2) * 0.35 * panGain;
+              }
+              const yOffset = isRight ? h * 0.7 : h * 0.3;
+              const y = yOffset - Math.max(-0.45, Math.min(0.45, v)) * (h * 0.38);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          };
+          drawChannel(colors.primary, false);
+          drawChannel(colors.tertiary, true);
+          ctx.fillStyle = colors.primary;
+          ctx.font = `12px ${colors.fontLabel}`;
+          ctx.fillText(`L 채널 (${currentLeftPct}%)`, 10, 20);
+          ctx.fillStyle = colors.tertiary;
+          ctx.fillText(`R 채널 (${currentRightPct}%)`, 10, h * 0.5 + 18);
+          return;
+        }
+
+        // Default: Time-domain oscilloscope
+        ctx.strokeStyle = colors.primary;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        const samples = 280;
+        const hasLive = isPlaying && analyserMain && oscWaveArray;
+        if (hasLive) {
+          analyserMain.getFloatTimeDomainData(oscWaveArray);
+        }
+        for (let i = 0; i < samples; i++) {
+          const x = (i / (samples - 1)) * w;
+          let v = 0;
+          if (hasLive) {
+            const idx = Math.floor((i / samples) * (oscWaveArray.length * 0.45));
+            v = oscWaveArray[idx] * 2.1;
+          } else {
+            const t = nowSec + (i / samples) * 0.08;
+            const cWave = Math.sin(t * (appState.carrierFreq * 0.08) * Math.PI * 2);
+            if (appState.engineMode === 'monaural') {
+              const w1 = Math.sin(t * ((appState.carrierFreq - appState.beatFreq / 2) * 0.08) * Math.PI * 2);
+              const w2 = Math.sin(t * ((appState.carrierFreq + appState.beatFreq / 2) * 0.08) * Math.PI * 2);
+              v = (w1 + w2) * 0.38;
+            } else if (appState.engineMode === 'binaural') {
+              v = cWave * 0.55;
+            } else {
+              const modPhase = (t * appState.beatFreq) % 1;
+              const env = modPhase < (appState.dutyCycle / 100) ? 1.0 : 0.06;
+              v = cWave * env * 0.72;
+            }
+            if (appState.noiseType !== 'off') {
+              v += (Math.random() - 0.5) * (appState.noiseMix / 100) * 0.3;
+            }
+          }
+          const y = h / 2 - Math.max(-0.92, Math.min(0.92, v)) * (h * 0.42);
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+
+      function drawSpatialRadar(colors) {
+        const canvas = document.getElementById('spatial-canvas');
+        if (!canvas) return;
+        resizeCanvasToDisplaySize(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const cx = w / 2;
+        const cy = h / 2;
+        const maxR = Math.min(w, h) * 0.4;
+
+        // Concentric radar rings
+        ctx.strokeStyle = colors.outlineVariant;
+        ctx.lineWidth = 1;
+        [0.4, 0.7, 1.0].forEach(function (scale) {
+          ctx.beginPath();
+          ctx.arc(cx, cy, maxR * scale, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+
+        // Crosshairs
+        ctx.beginPath();
+        ctx.moveTo(cx - maxR, cy);
+        ctx.lineTo(cx + maxR, cy);
+        ctx.moveTo(cx, cy - maxR);
+        ctx.lineTo(cx, cy + maxR);
+        ctx.stroke();
+
+        // Listener head schematic
+        ctx.fillStyle = colors.surfaceHigh;
+        ctx.strokeStyle = colors.outline;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 18, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Nose indicator (pointing up / front)
+        ctx.beginPath();
+        ctx.moveTo(cx - 5, cy - 17);
+        ctx.lineTo(cx, cy - 25);
+        ctx.lineTo(cx + 5, cy - 17);
+        ctx.stroke();
+
+        // Trajectory trail
+        if (appState.spatialMode !== 'static') {
+          ctx.strokeStyle = colors.context;
+          ctx.setLineDash([4, 4]);
+          ctx.beginPath();
+          for (let i = 0; i <= 60; i++) {
+            const p = (i / 60) * Math.PI * 2;
+            const rNorm = (appState.orbitRadius / 3.0) * 0.75 + 0.2;
+            let px = cx;
+            let py = cy;
+            if (appState.spatialMode === 'orbit') {
+              px = cx + Math.sin(p) * maxR * rNorm;
+              py = cy - Math.cos(p) * maxR * rNorm;
+            } else if (appState.spatialMode === 'figure8') {
+              px = cx + Math.sin(p) * maxR * rNorm;
+              py = cy - Math.sin(p * 2) * maxR * rNorm * 0.6;
+            } else {
+              px = cx + Math.sin(p) * maxR * rNorm;
+              py = cy - maxR * 0.45;
+            }
+            if (i === 0) ctx.moveTo(px, py);
+            else ctx.lineTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Active sound source marker
+        const rad = (currentAzimuthDeg * Math.PI) / 180;
+        const rNorm = (appState.orbitRadius / 3.0) * 0.75 + 0.2;
+        let sx = cx + Math.sin(rad) * maxR * rNorm;
+        let sy = cy - Math.cos(rad) * maxR * rNorm;
+        if (appState.spatialMode === 'figure8') {
+          sx = cx + Math.sin(spatialPhase) * maxR * rNorm;
+          sy = cy - Math.sin(spatialPhase * 2) * maxR * rNorm * 0.6;
+        } else if (appState.spatialMode === 'pan' || appState.spatialMode === 'alternate') {
+          const side = appState.spatialMode === 'alternate'
+            ? (Math.sin(spatialPhase) >= 0 ? 1 : -1)
+            : Math.sin(spatialPhase);
+          sx = cx + side * maxR * rNorm;
+          sy = cy - maxR * 0.45;
+        }
+
+        ctx.strokeStyle = colors.primary;
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+
+        ctx.fillStyle = appState.engineMode === 'binaural' ? colors.warning : colors.primary;
+        ctx.beginPath();
+        ctx.arc(sx, sy, 8, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = colors.textMuted;
+        ctx.font = `12px ${colors.fontLabel}`;
+        ctx.fillText(`전방 (0°)`, cx - 26, cy - maxR - 6);
+        ctx.fillText(`L`, cx - maxR - 14, cy + 4);
+        ctx.fillText(`R`, cx + maxR + 6, cy + 4);
+      }
+
+      function drawClasCanvas(colors) {
+        const canvas = document.getElementById('clas-canvas');
+        if (!canvas) return;
+        resizeCanvasToDisplaySize(canvas);
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return;
+
+        const w = canvas.width;
+        const h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        // Divide into upper band (SO Slow Oscillation) & lower band (Spindle + SWR)
+        const midY1 = h * 0.36;
+        const midY2 = h * 0.76;
+
+        ctx.strokeStyle = colors.outlineVariant;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, midY1);
+        ctx.lineTo(w, midY1);
+        ctx.moveTo(0, midY2);
+        ctx.lineTo(w, midY2);
+        ctx.stroke();
+
+        // Trigger markers (50 ms pink noise pulse)
+        const n = clasSoHistory.length;
+        for (let i = 0; i < n; i++) {
+          const mark = clasTriggerMarks[i];
+          if (mark) {
+            const x = (i / (n - 1)) * w;
+            ctx.strokeStyle = mark === 'up' ? colors.tertiary : colors.error;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(x, 12);
+            ctx.lineTo(x, h - 12);
+            ctx.stroke();
+
+            ctx.fillStyle = mark === 'up' ? colors.tertiary : colors.error;
+            ctx.font = `11px ${colors.fontLabel}`;
+            ctx.fillText(`50ms`, Math.max(4, x - 14), 22);
+          }
+        }
+
+        // Slow Oscillation Curve
+        ctx.strokeStyle = colors.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = (i / (n - 1)) * w;
+          const y = midY1 - clasSoHistory[i] * 1.45;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Spindle / SWR Curve
+        ctx.strokeStyle = colors.tertiary;
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        for (let i = 0; i < n; i++) {
+          const x = (i / (n - 1)) * w;
+          const y = midY2 - clasSpindleHistory[i] * 1.8;
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = colors.textMuted;
+        ctx.font = `12px ${colors.fontLabel}`;
+        ctx.fillText(`Fpz-M2 서파 진동 (SO, 0.25–4 Hz)`, 10, 18);
+        ctx.fillText(`시상-피질 방추파 (Spindle, 11–16 Hz) & 해마 리플(SWR) 위상 결합`, 10, h * 0.56);
+      }
+
+      function animationTick(nowMs) {
+        const dt = Math.min(0.05, (nowMs - lastFrameTime) / 1000);
+        lastFrameTime = nowMs;
+        const colors = getThemeColors();
+
+        updateSpatialEngine(dt);
+        updateRampingTimerState(nowMs);
+        updateFlickerRender(dt, colors);
+        stepClasSimulation(dt, colors);
+
+        drawOscilloscope(colors, nowMs / 1000);
+        drawSpatialRadar(colors);
+        drawClasCanvas(colors);
+
+        animFrameId = requestAnimationFrame(animationTick);
+      }
+
+      // ============================================================
+      // 7. State Persistence (Gemini Notebook Shim API)
+      // ============================================================
+      function saveStateNow() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+          window.notebookAppApi.setAppState(appState).catch(function () {});
+        }
+      }
+
+      function scheduleSave() {
+        if (saveTimer) clearTimeout(saveTimer);
+        saveTimer = setTimeout(saveStateNow, 300);
+      }
+
+      async function bootstrapApp() {
+        if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+          try {
+            const saved = await window.notebookAppApi.getAppState();
+            if (saved && typeof saved === 'object') {
+              appState = Object.assign({}, DEFAULT_STATE, saved);
+            }
+          } catch (e) {
+            // Fall back to defaults safely
+          }
+        }
+
+        syncAllUI();
+
+        if (animFrameId) cancelAnimationFrame(animFrameId);
+        lastFrameTime = performance.now();
+        animFrameId = requestAnimationFrame(animationTick);
+
+        if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+          window.notebookAppApi.notifyAppReady();
+        }
+      }
+
+      // Expose hoisted handlers globally for inline attributes
+      window.toggleAudioEngine = toggleAudioEngine;
+      window.toggleRampingTimer = toggleRampingTimer;
+      window.updateRampDuration = updateRampDuration;
+      window.applyPreset = applyPreset;
+      window.setEngineMode = setEngineMode;
+      window.setPulseProfile = setPulseProfile;
+      window.setNoiseType = setNoiseType;
+      window.setVizMode = setVizMode;
+      window.setSpatialMode = setSpatialMode;
+      window.toggleVisualFlicker = toggleVisualFlicker;
+      window.toggleFlickerExpand = toggleFlickerExpand;
+      window.setFlickerSync = setFlickerSync;
+      window.setFlickerWave = setFlickerWave;
+      window.setFlickerColor = setFlickerColor;
+      window.toggleClasSim = toggleClasSim;
+      window.toggleClasAudio = toggleClasAudio;
+      window.setClasPhase = setClasPhase;
+      window.toggleClasAutoVol = toggleClasAutoVol;
+      window.toggleClasRefractory = toggleClasRefractory;
+      window.applyTableRow = applyTableRow;
+      window.syncVolumeFromSlider = syncVolumeFromSlider;
+      window.syncBeatFromSlider = syncBeatFromSlider;
+      window.syncBeatFromNumber = syncBeatFromNumber;
+      window.syncCarrierFromSlider = syncCarrierFromSlider;
+      window.syncCarrierFromNumber = syncCarrierFromNumber;
+      window.syncDutyFromSlider = syncDutyFromSlider;
+      window.syncDutyFromNumber = syncDutyFromNumber;
+      window.syncNoiseFromSlider = syncNoiseFromSlider;
+      window.syncNoiseFromNumber = syncNoiseFromNumber;
+      window.syncOrbitSpeedFromSlider = syncOrbitSpeedFromSlider;
+      window.syncOrbitSpeedFromNumber = syncOrbitSpeedFromNumber;
+      window.syncOrbitRadiusFromSlider = syncOrbitRadiusFromSlider;
+      window.syncOrbitRadiusFromNumber = syncOrbitRadiusFromNumber;
+      window.syncFlickerIntensityFromSlider = syncFlickerIntensityFromSlider;
+      window.syncFlickerIntensityFromNumber = syncFlickerIntensityFromNumber;
+      window.syncClasArousalFromSlider = syncClasArousalFromSlider;
+      window.syncClasArousalFromNumber = syncClasArousalFromNumber;
+      window.handleResetDefaults = handleResetDefaults;
+      window.exportSessionConfig = exportSessionConfig;
+
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', bootstrapApp);
+      } else {
+        bootstrapApp();
+      }
+    })();
+  </script>
+</body>
+</html>
