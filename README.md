@@ -1,4 +1,6 @@
-# AVIYO Republic
+# NeuroWave Studio
+
+AVIYO Republic Co., Ltd.
 
 Web Audio API로 바이노럴·모노럴·아이소크로닉 톤과 배경 노이즈를 만드는 브라우저용 뇌파 동조 오디오 생성기입니다.
 
